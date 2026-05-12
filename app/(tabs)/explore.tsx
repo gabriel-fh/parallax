@@ -1,112 +1,313 @@
+import { useEffect, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Feather } from '@expo/vector-icons';
+import AntDesign from '@expo/vector-icons/AntDesign';
+import { router } from 'expo-router';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import { Text } from '@/src/components/primitives/Text';
+import { SectionHeader } from '@/src/components/media/SectionHeader';
+import { HorizontalRail } from '@/src/components/media/HorizontalRail';
+import { Chip } from '@/src/components/media/Chip';
+import { LoaderRail } from '@/src/components/media/LoaderRail';
+import { ErrorState } from '@/src/components/media/ErrorState';
 
-export default function TabTwoScreen() {
+import { useSearchMulti } from '@/src/hooks/queries/useSearch';
+import { useTrendingMovies, useTrendingTv } from '@/src/hooks/queries/useTrending';
+import { useMovieGenres, useTvGenres } from '@/src/hooks/queries/useGenres';
+import { palette } from '@/src/theme/tokens';
+import { buildImageUrl } from '@/src/services/api/client';
+import { formatRating, formatYear } from '@/src/utils/formatters';
+
+export default function ExploreScreen() {
+  const insets = useSafeAreaInsets();
+  const [query, setQuery] = useState('');
+  const [debounced, setDebounced] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(query), 350);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const results = useSearchMulti(debounced);
+  const trendingMovies = useTrendingMovies('day');
+  const trendingTv = useTrendingTv('day');
+  const movieGenres = useMovieGenres();
+  const tvGenres = useTvGenres();
+
+  const isSearching = debounced.trim().length >= 2;
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
+    <ScrollView
+      style={{ flex: 1, backgroundColor: palette.bg }}
+      contentContainerStyle={{ paddingBottom: 140 }}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Animated.View
+        entering={FadeIn.duration(400)}
+        style={[styles.header, { paddingTop: insets.top + 14 }]}
+      >
+        <Text variant="h1">Buscar</Text>
+      </Animated.View>
+
+      <Animated.View
+        entering={FadeInDown.delay(80).duration(400)}
+        style={styles.searchWrap}
+      >
+        <View style={styles.search}>
+          <Feather name="search" size={16} color={palette.textSecondary} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Filmes, séries, atores…"
+            placeholderTextColor={palette.textMuted}
+            style={styles.input}
+            autoCorrect={false}
+            autoCapitalize="none"
+            cursorColor={palette.text}
+            selectionColor={palette.text}
+          />
+          {query.length > 0 && (
+            <Pressable onPress={() => setQuery('')} hitSlop={8}>
+              <Feather name="x" size={16} color={palette.textSecondary} />
+            </Pressable>
+          )}
+        </View>
+      </Animated.View>
+
+      {isSearching ? (
+        <SearchResults
+          loading={results.isLoading}
+          error={results.isError}
+          data={results.data?.results ?? []}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
+      ) : (
+        <>
+          <View style={{ marginTop: 32 }}>
+            <SectionHeader title="Gêneros · Filmes" />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+            >
+              {movieGenres.data?.genres?.map((g) => (
+                <Chip key={`m-${g.id}`} label={g.name} variant="outline" />
+              ))}
+            </ScrollView>
+          </View>
+
+          <View style={{ marginTop: 28 }}>
+            <SectionHeader title="Gêneros · Séries" />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+            >
+              {tvGenres.data?.genres?.map((g) => (
+                <Chip key={`t-${g.id}`} label={g.name} variant="outline" />
+              ))}
+            </ScrollView>
+          </View>
+
+          <View style={{ marginTop: 36 }}>
+            <SectionHeader title="Filmes em alta hoje" />
+            {trendingMovies.isLoading ? (
+              <LoaderRail />
+            ) : (
+              <HorizontalRail
+                kind="movie"
+                data={trendingMovies.data?.results.slice(0, 12) ?? []}
+              />
+            )}
+          </View>
+
+          <View style={{ marginTop: 32 }}>
+            <SectionHeader title="Séries em alta hoje" />
+            {trendingTv.isLoading ? (
+              <LoaderRail />
+            ) : (
+              <HorizontalRail
+                kind="tv"
+                data={trendingTv.data?.results.slice(0, 12) ?? []}
+              />
+            )}
+          </View>
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+function SearchResults({
+  loading,
+  error,
+  data,
+}: {
+  loading: boolean;
+  error: boolean;
+  data: any[];
+}) {
+  if (error) return <ErrorState />;
+  if (loading) {
+    return (
+      <View style={{ marginTop: 28 }}>
+        <LoaderRail count={6} width={110} />
+      </View>
+    );
+  }
+  if (data.length === 0)
+    return (
+      <View style={{ alignItems: 'center', marginTop: 80, paddingHorizontal: 32 }}>
+        <Feather name="search" size={22} color={palette.textMuted} />
+        <Text variant="title" style={{ marginTop: 14 }}>Nenhum resultado</Text>
+        <Text variant="bodyMuted" style={{ marginTop: 6, textAlign: 'center' }}>
+          Tente outra busca ou explore por gênero.
+        </Text>
+      </View>
+    );
+
+  return (
+    <View style={{ marginTop: 22, paddingHorizontal: 20 }}>
+      <Text variant="small" style={{ marginBottom: 12 }}>
+        {data.length} resultado{data.length === 1 ? '' : 's'}
+      </Text>
+      <View style={{ gap: 8 }}>
+        {data.map((item) => {
+          const kind = item.media_type;
+          if (kind === 'person') {
+            return (
+              <Pressable
+                key={`p-${item.id}`}
+                onPress={() => router.push(`/person/${item.id}` as any)}
+                style={styles.resultRow}
+              >
+                <View style={styles.thumbCircle}>
+                  {item.profile_path ? (
+                    <Image
+                      source={{ uri: buildImageUrl(item.profile_path, 'w185') ?? undefined }}
+                      style={{ width: '100%', height: '100%' }}
+                      contentFit="cover"
+                    />
+                  ) : (
+                    <Feather name="user" size={18} color={palette.textMuted} />
+                  )}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="small">Pessoa</Text>
+                  <Text variant="h3" numberOfLines={1} style={{ marginTop: 2 }}>
+                    {item.name}
+                  </Text>
+                  <Text variant="small" style={{ marginTop: 2 }}>
+                    {item.known_for_department}
+                  </Text>
+                </View>
+                <Feather name="arrow-up-right" size={16} color={palette.textSecondary} />
+              </Pressable>
+            );
+          }
+          const mk = kind === 'tv' ? 'tv' : 'movie';
+          return (
+            <Pressable
+              key={`${mk}-${item.id}`}
+              onPress={() => router.push(`/${mk}/${item.id}` as any)}
+              style={styles.resultRow}
+            >
+              <View style={styles.thumb}>
+                {item.poster_path ? (
+                  <Image
+                    source={{ uri: buildImageUrl(item.poster_path, 'w300') ?? undefined }}
+                    style={{ width: '100%', height: '100%' }}
+                    contentFit="cover"
+                  />
+                ) : (
+                  <Feather name="film" size={18} color={palette.textMuted} />
+                )}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="small">{mk === 'tv' ? 'Série' : 'Filme'}</Text>
+                <Text variant="h3" numberOfLines={2} style={{ marginTop: 2 }}>
+                  {item.title || item.name}
+                </Text>
+                <View style={styles.metaRow}>
+                  <Text variant="monoSmall">
+                    {formatYear(item.release_date || item.first_air_date)}
+                  </Text>
+                  {item.vote_average > 0 && (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <AntDesign name="star" size={11} color={palette.star} />
+                      <Text variant="mono" style={{ color: palette.star, fontSize: 11 }}>
+                        {formatRating(item.vote_average)}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+              <Feather name="arrow-up-right" size={16} color={palette.textSecondary} />
+            </Pressable>
+          );
         })}
-      </Collapsible>
-    </ParallaxScrollView>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
+  header: { paddingHorizontal: 20 },
+  searchWrap: { paddingHorizontal: 20, marginTop: 18 },
+  search: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    height: 46,
+    backgroundColor: palette.card,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: palette.border,
   },
+  input: {
+    flex: 1,
+    color: palette.text,
+    fontFamily: 'SpaceGrotesk_500Medium',
+    fontSize: 15,
+  },
+  resultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    backgroundColor: palette.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
+  thumb: {
+    width: 48,
+    height: 70,
+    borderRadius: 6,
+    overflow: 'hidden',
+    backgroundColor: palette.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumbCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 999,
+    overflow: 'hidden',
+    backgroundColor: palette.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  metaRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
 });
