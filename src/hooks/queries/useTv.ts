@@ -29,3 +29,22 @@ export function useTvSeason(id: number | undefined, seasonNumber: number | undef
     enabled: typeof id === 'number' && typeof seasonNumber === 'number',
   });
 }
+
+export function useTvEpisode(
+  id: number | undefined,
+  seasonNumber: number | undefined,
+  episodeNumber: number | undefined,
+) {
+  const ready =
+    typeof id === 'number' &&
+    typeof seasonNumber === 'number' &&
+    typeof episodeNumber === 'number';
+  return useQuery({
+    queryKey: ready
+      ? queryKeys.tv.episode(id, seasonNumber, episodeNumber)
+      : ['tv', 'episode', 'idle'],
+    queryFn: () =>
+      tmdb.tv.episode(id as number, seasonNumber as number, episodeNumber as number),
+    enabled: ready,
+  });
+}

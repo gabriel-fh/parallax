@@ -20,6 +20,8 @@ export const queryKeys = {
     list: (category: string, page = 1) => ['tv', 'list', category, page] as const,
     detail: (id: number) => ['tv', 'detail', id] as const,
     season: (id: number, season: number) => ['tv', 'season', id, season] as const,
+    episode: (id: number, season: number, episode: number) =>
+      ['tv', 'episode', id, season, episode] as const,
   },
   person: {
     detail: (id: number) => ['person', 'detail', id] as const,

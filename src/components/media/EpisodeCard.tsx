@@ -1,5 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { Feather } from '@expo/vector-icons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { Text } from '@/src/components/primitives/Text';
 import { palette, radii } from '@/src/theme/tokens';
@@ -9,24 +10,38 @@ import type { EpisodeSummary } from '@/src/services/api/types';
 
 interface Props {
   episode: EpisodeSummary;
+  onPress?: () => void;
 }
 
-export function EpisodeCard({ episode }: Props) {
+export function EpisodeCard({ episode, onPress }: Props) {
   const still = buildImageUrl(episode.still_path, 'w500');
-  return (
-    <View style={styles.wrapper}>
+
+  const content = (
+    <>
       <View style={styles.thumb}>
         {still ? (
-          <Image source={{ uri: still }} style={styles.image} contentFit="cover" transition={220} />
+          <Image
+            source={{ uri: still }}
+            style={styles.image}
+            contentFit="cover"
+            transition={0}
+            cachePolicy="memory-disk"
+            recyclingKey={`ep-${episode.id}`}
+          />
         ) : (
           <View style={[styles.image, { backgroundColor: palette.card }]} />
         )}
       </View>
 
       <View style={styles.body}>
-        <Text variant="mono" style={{ color: palette.textMuted, fontSize: 11 }}>
-          ep {String(episode.episode_number).padStart(2, '0')}
-        </Text>
+        <View style={styles.headerRow}>
+          <Text variant="mono" style={{ color: palette.textMuted, fontSize: 11 }}>
+            ep {String(episode.episode_number).padStart(2, '0')}
+          </Text>
+          {onPress ? (
+            <Feather name="arrow-up-right" size={14} color={palette.textSecondary} />
+          ) : null}
+        </View>
         <Text variant="h3" numberOfLines={2} style={{ marginTop: 4 }}>
           {episode.name || `Episódio ${episode.episode_number}`}
         </Text>
@@ -54,8 +69,21 @@ export function EpisodeCard({ episode }: Props) {
           </Text>
         ) : null}
       </View>
-    </View>
+    </>
   );
+
+  if (onPress) {
+    return (
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [styles.wrapper, pressed && { opacity: 0.7 }]}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+
+  return <View style={styles.wrapper}>{content}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -75,6 +103,7 @@ const styles = StyleSheet.create({
   },
   image: { width: '100%', height: '100%' },
   body: { flex: 1 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   dot: { width: 2, height: 2, borderRadius: 2, backgroundColor: palette.textMuted },
 });

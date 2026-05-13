@@ -1,6 +1,7 @@
 import { tmdbClient } from './client';
 import type {
   Credits,
+  EpisodeDetail,
   Genre,
   Images,
   MovieDetail,
@@ -77,6 +78,17 @@ const tv = {
     const { data } = await tmdbClient.get<SeasonDetail>(
       `tv/${id}/season/${seasonNumber}`,
       { params: { append_to_response: 'credits,images,videos' } },
+    );
+    return data;
+  },
+  episode: async (
+    id: number,
+    seasonNumber: number,
+    episodeNumber: number,
+  ): Promise<EpisodeDetail> => {
+    const { data } = await tmdbClient.get<EpisodeDetail>(
+      `tv/${id}/season/${seasonNumber}/episode/${episodeNumber}`,
+      { params: { append_to_response: 'credits,images,videos,external_ids' } },
     );
     return data;
   },

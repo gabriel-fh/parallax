@@ -96,6 +96,34 @@ export default function MovieDetailScreen() {
         </View>
       ) : null}
 
+      {/* Gallery */}
+      <GallerySection
+        kind="movie"
+        id={data.id}
+        allImages={[
+          ...(data.images?.backdrops ?? []),
+          ...(data.images?.posters ?? []),
+          ...(data.images?.logos ?? []),
+        ]}
+        previewCount={6}
+      />
+
+      {/* All Videos */}
+      {allVideos.length > (trailers?.length ?? 0) ? (
+        <View style={{ marginTop: 36 }}>
+          <SectionHeader title="Mais vídeos" />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 20 }}
+          >
+            {allVideos.map((v) => (
+              <VideoCard key={v.id} video={v} />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
       {/* Crew highlights */}
       {director || writers || cinematographer || composer ? (
         <FactsTable
@@ -127,28 +155,26 @@ export default function MovieDetailScreen() {
       {/* Production companies */}
       {data.production_companies.length > 0 ? (
         <View style={{ marginTop: 36 }}>
-          <SectionHeader title="Produtoras" count={`${data.production_companies.length}`} />
+          <SectionHeader title="Produtoras" />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+            contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
           >
             {data.production_companies.map((c) => (
-              <View key={c.id} style={styles.companyChip}>
-                {c.logo_path ? (
-                  <Image
-                    source={{ uri: buildImageUrl(c.logo_path, 'w300') ?? undefined }}
-                    style={styles.companyLogo}
-                    contentFit="contain"
-                  />
-                ) : (
-                  <Feather name="film" size={18} color={palette.textSecondary} />
-                )}
-                <Text
-                  variant="small"
-                  style={{ marginTop: 8, color: palette.text, textAlign: 'center' }}
-                  numberOfLines={2}
-                >
+              <View key={c.id} style={styles.logoChip}>
+                <View style={styles.logoFrame}>
+                  {c.logo_path ? (
+                    <Image
+                      source={{ uri: buildImageUrl(c.logo_path, 'w300') ?? undefined }}
+                      style={styles.logoImage}
+                      contentFit="contain"
+                    />
+                  ) : (
+                    <Feather name="film" size={14} color={palette.textSecondary} />
+                  )}
+                </View>
+                <Text style={styles.logoLabel} numberOfLines={1}>
                   {c.name}
                 </Text>
               </View>
@@ -163,19 +189,23 @@ export default function MovieDetailScreen() {
           <Text variant="h2" style={{ marginBottom: 14 }}>
             Onde assistir
           </Text>
-          <View style={styles.providersBox}>
+          <View style={styles.chipWrap}>
             {(providers.flatrate ?? providers.rent ?? providers.buy ?? providers.free ?? [])
               .slice(0, 8)
               .map((p) => (
-                <View key={p.provider_id} style={styles.providerItem}>
-                  {p.logo_path ? (
-                    <Image
-                      source={{ uri: buildImageUrl(p.logo_path, 'w185') ?? undefined }}
-                      style={styles.providerLogo}
-                      contentFit="cover"
-                    />
-                  ) : null}
-                  <Text variant="small" style={{ marginTop: 6, color: palette.text, textAlign: 'center' }}>
+                <View key={p.provider_id} style={styles.logoChip}>
+                  <View style={styles.logoFrame}>
+                    {p.logo_path ? (
+                      <Image
+                        source={{ uri: buildImageUrl(p.logo_path, 'w185') ?? undefined }}
+                        style={styles.logoImage}
+                        contentFit="cover"
+                      />
+                    ) : (
+                      <Feather name="play" size={14} color={palette.textSecondary} />
+                    )}
+                  </View>
+                  <Text style={styles.logoLabel} numberOfLines={1}>
                     {p.provider_name}
                   </Text>
                 </View>
@@ -184,31 +214,39 @@ export default function MovieDetailScreen() {
         </View>
       ) : null}
 
-      {/* Gallery */}
-      <GallerySection
-        kind="movie"
-        id={data.id}
-        allImages={[
-          ...(data.images?.backdrops ?? []),
-          ...(data.images?.posters ?? []),
-          ...(data.images?.logos ?? []),
-        ]}
-        previewCount={6}
-      />
-
-      {/* All Videos */}
-      {allVideos.length > (trailers?.length ?? 0) ? (
-        <View style={{ marginTop: 36 }}>
-          <SectionHeader title="Mais vídeos" />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20 }}
-          >
-            {allVideos.map((v) => (
-              <VideoCard key={v.id} video={v} />
-            ))}
-          </ScrollView>
+      {/* External links */}
+      {data.external_ids ? (
+        <View style={{ marginTop: 36, paddingHorizontal: 20 }}>
+          <Text variant="h2" style={{ marginBottom: 14 }}>
+            Links
+          </Text>
+          <View style={styles.linkGrid}>
+            {data.external_ids.imdb_id ? (
+              <ExternalLink
+                label="IMDb"
+                url={`https://www.imdb.com/title/${data.external_ids.imdb_id}`}
+              />
+            ) : null}
+            {data.homepage ? <ExternalLink label="Site oficial" url={data.homepage} /> : null}
+            {data.external_ids.facebook_id ? (
+              <ExternalLink
+                label="Facebook"
+                url={`https://facebook.com/${data.external_ids.facebook_id}`}
+              />
+            ) : null}
+            {data.external_ids.instagram_id ? (
+              <ExternalLink
+                label="Instagram"
+                url={`https://instagram.com/${data.external_ids.instagram_id}`}
+              />
+            ) : null}
+            {data.external_ids.twitter_id ? (
+              <ExternalLink
+                label="Twitter"
+                url={`https://twitter.com/${data.external_ids.twitter_id}`}
+              />
+            ) : null}
+          </View>
         </View>
       ) : null}
 
@@ -266,42 +304,6 @@ export default function MovieDetailScreen() {
         </View>
       ) : null}
 
-      {/* External links */}
-      {data.external_ids ? (
-        <View style={{ marginTop: 36, paddingHorizontal: 20 }}>
-          <Text variant="h2" style={{ marginBottom: 14 }}>
-            Links
-          </Text>
-          <View style={styles.linkGrid}>
-            {data.external_ids.imdb_id ? (
-              <ExternalLink
-                label="IMDb"
-                url={`https://www.imdb.com/title/${data.external_ids.imdb_id}`}
-              />
-            ) : null}
-            {data.homepage ? <ExternalLink label="Site oficial" url={data.homepage} /> : null}
-            {data.external_ids.facebook_id ? (
-              <ExternalLink
-                label="Facebook"
-                url={`https://facebook.com/${data.external_ids.facebook_id}`}
-              />
-            ) : null}
-            {data.external_ids.instagram_id ? (
-              <ExternalLink
-                label="Instagram"
-                url={`https://instagram.com/${data.external_ids.instagram_id}`}
-              />
-            ) : null}
-            {data.external_ids.twitter_id ? (
-              <ExternalLink
-                label="Twitter"
-                url={`https://twitter.com/${data.external_ids.twitter_id}`}
-              />
-            ) : null}
-          </View>
-        </View>
-      ) : null}
-
       <View style={{ height: 40 }} />
     </ScrollView>
   );
@@ -320,21 +322,37 @@ function ExternalLink({ label, url }: { label: string; url: string }) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, backgroundColor: palette.bg, justifyContent: 'center', alignItems: 'center' },
-  companyChip: {
-    width: 120,
-    height: 110,
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  logoChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 6,
+    paddingLeft: 6,
+    paddingRight: 12,
     backgroundColor: palette.card,
     borderWidth: 1,
     borderColor: palette.border,
+    borderRadius: 10,
+    maxWidth: 220,
+  },
+  logoFrame: {
+    width: 32,
+    height: 32,
+    borderRadius: 6,
+    overflow: 'hidden',
+    backgroundColor: palette.cardRaised,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 14,
-    borderRadius: 12,
   },
-  companyLogo: { width: 78, height: 36 },
-  providersBox: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  providerItem: { width: 64, alignItems: 'center' },
-  providerLogo: { width: 52, height: 52, borderRadius: 12 },
+  logoImage: { width: '100%', height: '100%' },
+  logoLabel: {
+    fontFamily: 'SpaceGrotesk_500Medium',
+    fontSize: 12,
+    lineHeight: 14,
+    color: palette.text,
+    flexShrink: 1,
+  },
   reviewBox: {
     backgroundColor: palette.card,
     borderWidth: 1,

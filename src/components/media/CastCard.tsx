@@ -51,7 +51,9 @@ export function CastCard({ id, name, role, profilePath, size = 110, style }: Pro
             source={{ uri: photo }}
             style={styles.image}
             contentFit="cover"
-            transition={220}
+            transition={0}
+            cachePolicy="memory-disk"
+            recyclingKey={`cast-${id}`}
           />
         ) : (
           <View style={styles.initialsWrap}>

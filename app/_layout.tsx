@@ -70,6 +70,9 @@ export default function RootLayout() {
             />
             <Stack.Screen name="person/[id]" />
             <Stack.Screen name="season/[tvId]/[seasonNumber]" />
+            <Stack.Screen name="episode/[tvId]/[seasonNumber]/[episodeNumber]" />
+            <Stack.Screen name="cast/season/[tvId]/[seasonNumber]" />
+            <Stack.Screen name="cast/episode/[tvId]/[seasonNumber]/[episodeNumber]" />
           </Stack>
           <StatusBar style="light" />
         </ThemeProvider>

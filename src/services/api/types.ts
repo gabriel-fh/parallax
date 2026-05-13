@@ -349,6 +349,14 @@ export interface SeasonDetail {
   videos?: Videos;
 }
 
+export interface EpisodeDetail extends EpisodeSummary {
+  crew?: CrewMember[];
+  guest_stars?: CastMember[];
+  images?: { stills: ImageItem[] };
+  videos?: Videos;
+  external_ids?: ExternalIds;
+}
+
 export interface PersonDetail {
   id: number;
   name: string;
