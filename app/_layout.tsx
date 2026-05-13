@@ -8,9 +8,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
 import 'react-native-reanimated';
 
-import { queryClient } from '@/src/services/queryClient';
-import { useAppFonts } from '@/src/theme/useFonts';
-import { palette, fonts } from '@/src/theme/tokens';
+import { queryClient } from '@/src/data/queryClient';
+import { fonts, palette, useAppFonts } from '@/src/shared/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -18,12 +17,12 @@ const navTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: palette.ink,
-    card: palette.ink,
-    text: palette.cream,
-    border: palette.hairline,
-    primary: palette.saffron,
-    notification: palette.saffron,
+    background: palette.bg,
+    card: palette.bg,
+    text: palette.text,
+    border: palette.border,
+    primary: palette.text,
+    notification: palette.text,
   },
   fonts: {
     regular: { fontFamily: fonts.body, fontWeight: '400' as const },
@@ -45,17 +44,17 @@ export default function RootLayout() {
   }, [loaded]);
 
   if (!loaded) {
-    return <View style={{ flex: 1, backgroundColor: palette.ink }} />;
+    return <View style={{ flex: 1, backgroundColor: palette.bg }} />;
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.ink }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.bg }}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={navTheme}>
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: palette.ink },
+              contentStyle: { backgroundColor: palette.bg },
               animation: 'fade_from_bottom',
             }}
           >

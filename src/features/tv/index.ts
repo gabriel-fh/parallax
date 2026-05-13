@@ -1,0 +1,1 @@
+export { TvDetailScreen } from './TvDetailScreen';
