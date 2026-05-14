@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ImageItem } from '@/src/data/api/types';
+import { interleaveGalleryImages } from './interleave';
 
 export type GalleryFilter = 'all' | 'backdrops' | 'posters' | 'logos' | 'profiles';
 
@@ -19,10 +20,7 @@ export interface FilterOption {
 export function useGalleryFilter(buckets: ImageBuckets) {
   const [filter, setFilter] = useState<GalleryFilter>('all');
 
-  const flatAll = useMemo(
-    () => [...buckets.backdrops, ...buckets.posters, ...buckets.logos, ...buckets.profiles],
-    [buckets],
-  );
+  const flatAll = useMemo(() => interleaveGalleryImages(buckets), [buckets]);
 
   const visible = useMemo(() => {
     switch (filter) {
@@ -44,8 +42,8 @@ export function useGalleryFilter(buckets: ImageBuckets) {
       (
         [
           { value: 'all', label: 'Tudo', count: flatAll.length },
-          { value: 'backdrops', label: 'Cenas', count: buckets.backdrops.length },
           { value: 'posters', label: 'Pôsteres', count: buckets.posters.length },
+          { value: 'backdrops', label: 'Cenas', count: buckets.backdrops.length },
           { value: 'logos', label: 'Logos', count: buckets.logos.length },
           { value: 'profiles', label: 'Perfis', count: buckets.profiles.length },
         ] as FilterOption[]

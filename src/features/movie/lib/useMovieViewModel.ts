@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useMovieDetail } from '@/src/data/queries';
+import { interleaveGalleryImages } from '@/src/features/gallery/lib/interleave';
 import { useMediaVideos, type MediaVideos } from '@/src/features/media/lib/useMediaVideos';
 import { extractMovieCrew, type MovieCrewHighlights } from './crew';
 import { buildMovieExternalLinks } from './externalLinks';
@@ -25,11 +26,12 @@ export function useMovieViewModel(id: number): MovieViewModel {
   const crew = useMemo(() => extractMovieCrew(data?.credits), [data?.credits]);
 
   const galleryImages = useMemo<ImageItem[]>(
-    () => [
-      ...(data?.images?.backdrops ?? []),
-      ...(data?.images?.posters ?? []),
-      ...(data?.images?.logos ?? []),
-    ],
+    () =>
+      interleaveGalleryImages({
+        posters: data?.images?.posters ?? [],
+        backdrops: data?.images?.backdrops ?? [],
+        logos: data?.images?.logos ?? [],
+      }),
     [data?.images],
   );
 

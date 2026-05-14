@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTvDetail } from '@/src/data/queries';
+import { interleaveGalleryImages } from '@/src/features/gallery/lib/interleave';
 import { useMediaVideos, type MediaVideos } from '@/src/features/media/lib/useMediaVideos';
 import { buildTvExternalLinks } from '@/src/features/movie/lib/externalLinks';
 import type { ExternalLinkData } from '@/src/shared/ui';
@@ -27,11 +28,12 @@ export function useTvViewModel(id: number): TvViewModel {
   const videos = useMediaVideos(data?.videos);
 
   const galleryImages = useMemo<ImageItem[]>(
-    () => [
-      ...(data?.images?.backdrops ?? []),
-      ...(data?.images?.posters ?? []),
-      ...(data?.images?.logos ?? []),
-    ],
+    () =>
+      interleaveGalleryImages({
+        posters: data?.images?.posters ?? [],
+        backdrops: data?.images?.backdrops ?? [],
+        logos: data?.images?.logos ?? [],
+      }),
     [data?.images],
   );
 
