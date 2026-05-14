@@ -1,5 +1,6 @@
 import { tmdbClient } from './client';
 import type {
+  CollectionDetail,
   Credits,
   EpisodeDetail,
   Genre,
@@ -112,6 +113,13 @@ const genres = {
   tv: () => tmdbClient.get<{ genres: Genre[] }>('genre/tv/list'),
 };
 
+const collections = {
+  detail: (id: number) =>
+    tmdbClient.get<CollectionDetail>(`collection/${id}`, {
+      params: { include_image_language: 'pt,en,null' },
+    }),
+};
+
 export const tmdb = {
   movies,
   tv,
@@ -120,6 +128,7 @@ export const tmdb = {
   search,
   discover,
   genres,
+  collections,
 };
 
 export type TmdbApi = typeof tmdb;

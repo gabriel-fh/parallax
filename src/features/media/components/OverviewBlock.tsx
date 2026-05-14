@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { palette } from '@/src/shared/theme';
-import { Chip, Text } from '@/src/shared/ui';
+import { Chip } from '@/src/shared/ui';
+import { InlineOverview } from './InlineOverview';
 import type { Genre } from '@/src/data/api/types';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 
 export function OverviewBlock({ overview, genres }: Props) {
   return (
-    <View style={styles.wrapper}>
+    <View>
       {genres && genres.length > 0 ? (
         <View style={styles.genres}>
           {genres.map((g) => (
@@ -18,15 +18,17 @@ export function OverviewBlock({ overview, genres }: Props) {
           ))}
         </View>
       ) : null}
-      <Text variant="body" style={[styles.body, { color: palette.textSecondary }]}>
-        {overview || 'Sinopse não disponível.'}
-      </Text>
+      <InlineOverview text={overview || 'Sinopse não disponível.'} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: { paddingHorizontal: 20, marginTop: 32 },
-  genres: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 18 },
-  body: { fontSize: 15, lineHeight: 24 },
+  genres: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    paddingHorizontal: 20,
+    marginTop: 32,
+  },
 });

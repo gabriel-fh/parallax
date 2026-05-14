@@ -1,21 +1,22 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View } from "react-native";
 
-import { palette } from '@/src/shared/theme';
-import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
-import { formatCurrency, formatDate, formatRuntime, useIdParam } from '@/src/shared/lib';
+import { FilmSagaSection } from "@/src/features/collection";
 import {
-  CastRail,
-  DetailHeader,
-  FactsTable,
-  GallerySection,
-  LogoChipRail,
-  OverviewBlock,
-  ReviewsBlock,
-  SimilarRail,
-  VideoRail,
-  WatchProvidersBlock,
-} from '@/src/features/media';
-import { useMovieViewModel } from './lib/useMovieViewModel';
+    CastRail,
+    DetailHeader,
+    FactsTable,
+    GallerySection,
+    LogoChipRail,
+    OverviewBlock,
+    ReviewsBlock,
+    SimilarRail,
+    VideoRail,
+    WatchProvidersBlock,
+} from "@/src/features/media";
+import { formatCurrency, formatDate, formatRuntime, useIdParam } from "@/src/shared/lib";
+import { palette } from "@/src/shared/theme";
+import { ErrorState, ExternalLinksGroup, LoadingScreen } from "@/src/shared/ui";
+import { useMovieViewModel } from "./lib/useMovieViewModel";
 
 export function MovieDetailScreen() {
   const vm = useMovieViewModel(useIdParam());
@@ -50,6 +51,8 @@ export function MovieDetailScreen() {
 
       <CastRail kind="movie" id={data.id} cast={data.credits?.cast ?? []} />
 
+      {data.belongs_to_collection ? <FilmSagaSection collection={data.belongs_to_collection} /> : null}
+
       <VideoRail title="Trailers" videos={videos.trailers} showCount />
 
       <GallerySection kind="movie" id={data.id} allImages={galleryImages} />
@@ -59,27 +62,27 @@ export function MovieDetailScreen() {
       <FactsTable
         title="Equipe"
         facts={[
-          { label: 'Direção', value: crew.director },
-          { label: 'Roteiro', value: crew.writers },
-          { label: 'Fotografia', value: crew.cinematographer },
-          { label: 'Trilha sonora', value: crew.composer },
+          { label: "Direção", value: crew.director },
+          { label: "Roteiro", value: crew.writers },
+          { label: "Fotografia", value: crew.cinematographer },
+          { label: "Trilha sonora", value: crew.composer },
         ]}
       />
 
       <FactsTable
         title="Produção"
         facts={[
-          { label: 'Estreia', value: formatDate(data.release_date) },
-          { label: 'Orçamento', value: formatCurrency(data.budget) },
-          { label: 'Bilheteria', value: formatCurrency(data.revenue) },
-          { label: 'Idioma original', value: data.original_language?.toUpperCase() },
-          { label: 'Países', value: data.production_countries.map((c) => c.name).join(', ') },
+          { label: "Estreia", value: formatDate(data.release_date) },
+          { label: "Orçamento", value: formatCurrency(data.budget) },
+          { label: "Bilheteria", value: formatCurrency(data.revenue) },
+          { label: "Idioma original", value: data.original_language?.toUpperCase() },
+          { label: "Países", value: data.production_countries.map((c) => c.name).join(", ") },
         ]}
       />
 
       <LogoChipRail title="Produtoras" items={data.production_companies} fallbackIcon="film" />
 
-      <WatchProvidersBlock providers={data['watch/providers']} />
+      <WatchProvidersBlock providers={data["watch/providers"]} />
 
       <ExternalLinksGroup links={externalLinks} />
 

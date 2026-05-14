@@ -43,4 +43,7 @@ export const queryKeys = {
     movie: () => ['genres', 'movie'] as const,
     tv: () => ['genres', 'tv'] as const,
   },
+  collection: {
+    detail: (id: number) => ['collection', 'detail', id] as const,
+  },
 };

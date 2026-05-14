@@ -221,6 +221,15 @@ export interface BelongsToCollection {
   backdrop_path: string | null;
 }
 
+export interface CollectionDetail {
+  id: number;
+  name: string;
+  overview: string;
+  poster_path: string | null;
+  backdrop_path: string | null;
+  parts: MovieSummary[];
+}
+
 export interface MovieDetail {
   id: number;
   imdb_id: string | null;

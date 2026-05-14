@@ -48,6 +48,9 @@ export const routes = {
   // Gallery
   gallery: (kind: GalleryKind, id: number | string): Href =>
     `/gallery/${kind}/${id}` as Href,
+
+  // Collection
+  collection: (id: number | string): Href => `/collection/${id}` as Href,
 } as const;
 
 export type AppRoutes = typeof routes;
