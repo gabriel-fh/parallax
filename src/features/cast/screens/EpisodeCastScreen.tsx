@@ -1,44 +1,25 @@
-import { useMemo } from 'react';
-import { useLocalSearchParams } from 'expo-router';
 import { ErrorState, LoadingScreen } from '@/src/shared/ui';
-import { episodeLabel, normalizeCast, normalizeCrew } from '@/src/shared/lib';
-import { useTvDetail, useTvEpisode } from '@/src/data/queries';
+import { episodeLabel, useEpisodeParams } from '@/src/shared/lib';
 import { CastListView } from '../CastListView';
+import { useEpisodeCastList } from '../lib/useEpisodeCastList';
 
 export function EpisodeCastScreen() {
-  const { tvId, seasonNumber, episodeNumber } = useLocalSearchParams<{
-    tvId: string;
-    seasonNumber: string;
-    episodeNumber: string;
-  }>();
-  const tvIdNum = Number(tvId);
-  const seasonNum = Number(seasonNumber);
-  const epNum = Number(episodeNumber);
+  const { tvId, seasonNumber, episodeNumber } = useEpisodeParams();
+  const vm = useEpisodeCastList(tvId, seasonNumber, episodeNumber);
 
-  const tv = useTvDetail(tvIdNum);
-  const ep = useTvEpisode(tvIdNum, seasonNum, epNum);
+  if (vm.loading) return <LoadingScreen />;
+  if (vm.error) return <ErrorState />;
 
-  const cast = useMemo(() => {
-    const credits = tv.data?.aggregate_credits ?? tv.data?.credits;
-    return normalizeCast(credits?.cast ?? []);
-  }, [tv.data]);
-
-  const crew = useMemo(() => normalizeCrew(ep.data?.crew ?? []), [ep.data]);
-  const guests = useMemo(() => normalizeCast(ep.data?.guest_stars ?? []), [ep.data]);
-
-  if (ep.isLoading) return <LoadingScreen />;
-  if (ep.isError || !ep.data) return <ErrorState />;
-
-  const monogram = episodeLabel(seasonNum, epNum);
-  const epTitle = ep.data.name ? `${monogram} · ${ep.data.name}` : monogram;
+  const monogram = episodeLabel(seasonNumber, episodeNumber);
+  const title = `Elenco do episódio · ${vm.episodeName ? `${monogram} · ${vm.episodeName}` : monogram}`;
 
   return (
     <CastListView
-      eyebrow={tv.data?.name ?? ''}
-      title={`Elenco do episódio · ${epTitle}`}
-      cast={cast}
-      crew={crew}
-      guests={guests}
+      eyebrow={vm.showName}
+      title={title}
+      cast={vm.cast}
+      crew={vm.crew}
+      guests={vm.guests}
     />
   );
 }

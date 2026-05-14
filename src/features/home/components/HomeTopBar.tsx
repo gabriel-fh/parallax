@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { IconButton, Text } from '@/src/shared/ui';
+import { routes } from '@/src/shared/lib';
 import { getGreeting } from '../lib/greeting';
 
 export function HomeTopBar() {
@@ -20,7 +21,7 @@ export function HomeTopBar() {
       </View>
       <IconButton
         icon="search"
-        onPress={() => router.push('/(tabs)/explore' as any)}
+        onPress={() => router.push(routes.explore)}
         accessibilityLabel="Buscar"
       />
     </Animated.View>

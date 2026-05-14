@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Section } from '@/src/shared/ui';
+import { routes } from '@/src/shared/lib';
 import { SeasonSelector } from '@/src/features/media';
 import type { SeasonSummary } from '@/src/data/api/types';
 
@@ -17,7 +18,7 @@ export function SeasonsSection({ tvId, seasons }: Props) {
     >
       <SeasonSelector
         seasons={seasons}
-        onSelect={(n) => router.push(`/season/${tvId}/${n}` as any)}
+        onSelect={(n) => router.push(routes.season(tvId, n))}
       />
     </Section>
   );

@@ -1,0 +1,53 @@
+/**
+ * Centralised, type-safe route builders for expo-router.
+ *
+ * Each builder returns a strongly-typed string that satisfies expo-router's
+ * `Href` type (with `typedRoutes: true` in app.json).
+ *
+ * Use throughout the app instead of inline template literals:
+ *
+ *   ❌ router.push(`/movie/${id}` as any)
+ *   ✅ router.push(routes.movie(id))
+ */
+import type { Href } from 'expo-router';
+
+type GalleryKind = 'movie' | 'tv' | 'person';
+type MediaKind = 'movie' | 'tv';
+
+export const routes = {
+  // Tabs
+  home: '/(tabs)' as Href,
+  explore: '/(tabs)/explore' as Href,
+  library: '/(tabs)/library' as Href,
+
+  // Detail
+  movie: (id: number | string): Href => `/movie/${id}` as Href,
+  tv: (id: number | string): Href => `/tv/${id}` as Href,
+  person: (id: number | string): Href => `/person/${id}` as Href,
+
+  // Tv navigation
+  season: (tvId: number | string, seasonNumber: number | string): Href =>
+    `/season/${tvId}/${seasonNumber}` as Href,
+  episode: (
+    tvId: number | string,
+    seasonNumber: number | string,
+    episodeNumber: number | string,
+  ): Href => `/episode/${tvId}/${seasonNumber}/${episodeNumber}` as Href,
+
+  // Cast lists
+  mediaCast: (kind: MediaKind, id: number | string): Href =>
+    `/cast/${kind}/${id}` as Href,
+  seasonCast: (tvId: number | string, seasonNumber: number | string): Href =>
+    `/cast/season/${tvId}/${seasonNumber}` as Href,
+  episodeCast: (
+    tvId: number | string,
+    seasonNumber: number | string,
+    episodeNumber: number | string,
+  ): Href => `/cast/episode/${tvId}/${seasonNumber}/${episodeNumber}` as Href,
+
+  // Gallery
+  gallery: (kind: GalleryKind, id: number | string): Href =>
+    `/gallery/${kind}/${id}` as Href,
+} as const;
+
+export type AppRoutes = typeof routes;

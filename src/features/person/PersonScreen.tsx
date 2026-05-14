@@ -1,31 +1,22 @@
 import { ScrollView, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
 import { FactsTable, GallerySection } from '@/src/features/media';
-import { usePersonDetail } from '@/src/data/queries';
-import { calculateAge, formatDate } from '@/src/shared/lib';
-import { buildPersonExternalLinks } from '@/src/features/movie/lib/externalLinks';
+import { formatDate, useIdParam } from '@/src/shared/lib';
 
 import { PersonHero } from './components/PersonHero';
 import { PersonBiography } from './components/PersonBiography';
 import { PersonCreditsRail } from './components/PersonCreditsRail';
+import { usePersonViewModel } from './lib/usePersonViewModel';
 
 export function PersonScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const personId = Number(id);
-  const { data, isLoading, isError } = usePersonDetail(personId);
+  const vm = usePersonViewModel(useIdParam());
 
-  if (isLoading) return <LoadingScreen />;
-  if (isError || !data) return <ErrorState />;
+  if (vm.loading) return <LoadingScreen />;
+  if (vm.error || !vm.data) return <ErrorState />;
 
-  const cast = data.combined_credits?.cast ?? [];
-  const crew = data.combined_credits?.crew ?? [];
-  const all = [...cast, ...crew];
-  const movies = all.filter((c) => c.media_type === 'movie');
-  const tvShows = all.filter((c) => c.media_type === 'tv');
-  const age = calculateAge(data.birthday, data.deathday);
+  const { data, movies, shows, age, externalLinks } = vm;
 
   return (
     <ScrollView
@@ -52,8 +43,8 @@ export function PersonScreen() {
         ]}
       />
 
-      <PersonCreditsRail title="Filmes" kind="movie" credits={movies as any} prefix="m" />
-      <PersonCreditsRail title="Séries" kind="tv" credits={tvShows as any} prefix="t" />
+      <PersonCreditsRail title="Filmes" kind="movie" credits={movies} prefix="m" />
+      <PersonCreditsRail title="Séries" kind="tv" credits={shows} prefix="t" />
 
       <GallerySection
         kind="person"
@@ -61,7 +52,7 @@ export function PersonScreen() {
         allImages={data.images?.profiles ?? []}
       />
 
-      <ExternalLinksGroup links={buildPersonExternalLinks(data.external_ids, data.homepage)} />
+      <ExternalLinksGroup links={externalLinks} />
 
       <View style={{ height: 40 }} />
     </ScrollView>

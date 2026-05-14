@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { HorizontalScroll, SeeAllButton, SeeAllCard, Section } from '@/src/shared/ui';
 import { CastCard } from './CastCard';
-import { normalizeCast, type NormalizedCreditMember } from '@/src/shared/lib';
+import { normalizeCast, routes, type NormalizedCreditMember } from '@/src/shared/lib';
 import type { MediaKind } from '@/src/data/api/types';
 
 interface CastInput {
@@ -26,7 +26,7 @@ export function CastRail({ kind, id, cast, preview = 10, cardSize = 110 }: Props
   const normalized = normalizeCast(cast);
   const visible = normalized.slice(0, preview);
   const remaining = normalized.length - preview;
-  const onSeeAll = () => router.push(`/cast/${kind}/${id}` as any);
+  const onSeeAll = () => router.push(routes.mediaCast(kind, id));
 
   return (
     <Section title="Elenco" count={String(normalized.length)}>

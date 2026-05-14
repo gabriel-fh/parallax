@@ -1,6 +1,7 @@
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { StatGrid } from '@/src/shared/ui';
 import { formatDate, formatRuntime } from '@/src/shared/lib';
+import { useSeasonAggregates } from '../lib/useSeasonAverages';
 import type { SeasonDetail } from '@/src/data/api/types';
 
 interface Props {
@@ -8,8 +9,7 @@ interface Props {
 }
 
 export function SeasonStats({ season }: Props) {
-  const totalRuntime = season.episodes.reduce((s, e) => s + (e.runtime ?? 0), 0);
-  const finale = season.episodes[season.episodes.length - 1]?.air_date ?? null;
+  const { totalRuntime, finale } = useSeasonAggregates(season.episodes);
   return (
     <Animated.View entering={FadeInDown.delay(220).duration(420)}>
       <StatGrid

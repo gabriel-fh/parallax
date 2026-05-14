@@ -1,19 +1,13 @@
-import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { palette } from '@/src/shared/theme';
-import { useSearchMulti } from '@/src/data/queries';
 import { SearchHeader } from './components/SearchHeader';
 import { SearchBar } from './components/SearchBar';
 import { SearchResults } from './components/SearchResults';
 import { SearchDiscover } from './components/SearchDiscover';
-import { useDebouncedValue } from './lib/useDebounced';
+import { useSearch } from './lib/useSearch';
 
 export function SearchScreen() {
-  const [query, setQuery] = useState('');
-  const debounced = useDebouncedValue(query, 350);
-
-  const results = useSearchMulti(debounced);
-  const isSearching = debounced.trim().length >= 2;
+  const { query, setQuery, isSearching, loading, error, items } = useSearch();
 
   return (
     <ScrollView
@@ -25,11 +19,7 @@ export function SearchScreen() {
       <SearchHeader />
       <SearchBar value={query} onChange={setQuery} />
       {isSearching ? (
-        <SearchResults
-          loading={results.isLoading}
-          error={results.isError}
-          data={results.data?.results ?? []}
-        />
+        <SearchResults loading={loading} error={error} data={items} />
       ) : (
         <SearchDiscover />
       )}

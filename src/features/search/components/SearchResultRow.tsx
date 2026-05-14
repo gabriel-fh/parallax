@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { palette } from '@/src/shared/theme';
 import { MetaDot, RatingBadge, Text } from '@/src/shared/ui';
 import { buildImageUrl } from '@/src/data/api/client';
-import { formatYear } from '@/src/shared/lib';
+import { formatYear, routes } from '@/src/shared/lib';
 import type { TrendingItem } from '@/src/data/api/types';
 
 interface Props {
@@ -20,7 +20,7 @@ export function SearchResultRow({ item }: Props) {
 function PersonRow({ item }: Props) {
   return (
     <Pressable
-      onPress={() => router.push(`/person/${item.id}` as any)}
+      onPress={() => router.push(routes.person(item.id))}
       style={styles.row}
     >
       <View style={styles.thumbCircle}>
@@ -54,7 +54,9 @@ function MediaRow({ item }: Props) {
   const date = item.release_date ?? item.first_air_date ?? '';
   return (
     <Pressable
-      onPress={() => router.push(`/${kind}/${item.id}` as any)}
+      onPress={() =>
+        router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id))
+      }
       style={styles.row}
     >
       <View style={styles.thumb}>

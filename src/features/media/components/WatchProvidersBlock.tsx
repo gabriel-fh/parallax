@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { LogoChip, Text } from '@/src/shared/ui';
+import { useWatchProviders } from '../lib/useWatchProviders';
 import type { WatchProviders } from '@/src/data/api/types';
 
 interface Props {
@@ -13,25 +14,19 @@ interface Props {
 export function WatchProvidersBlock({
   providers,
   title = 'Onde assistir',
-  region = 'BR',
-  fallbackRegion = 'US',
-  max = 8,
+  region,
+  fallbackRegion,
+  max,
 }: Props) {
-  const entry =
-    providers?.results?.[region] ?? providers?.results?.[fallbackRegion] ?? null;
-  if (!entry) return null;
-
-  const list =
-    entry.flatrate ?? entry.rent ?? entry.buy ?? entry.free ?? [];
-  if (list.length === 0) return null;
-
+  const { list, hasAny } = useWatchProviders(providers, { region, fallbackRegion, max });
+  if (!hasAny) return null;
   return (
     <View style={styles.wrapper}>
       <Text variant="h2" style={{ marginBottom: 14 }}>
         {title}
       </Text>
       <View style={styles.grid}>
-        {list.slice(0, max).map((p) => (
+        {list.map((p) => (
           <LogoChip
             key={p.provider_id}
             name={p.provider_name}

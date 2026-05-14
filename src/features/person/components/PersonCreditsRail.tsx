@@ -2,22 +2,12 @@ import { ScrollView } from 'react-native';
 import { Section } from '@/src/shared/ui';
 import { PosterCard } from '@/src/features/media';
 import type { MediaKind } from '@/src/data/api/types';
-
-interface CreditItem {
-  id: number;
-  poster_path: string | null;
-  vote_average: number;
-  title?: string;
-  name?: string;
-  release_date?: string;
-  first_air_date?: string;
-  credit_id?: string;
-}
+import type { PersonCreditItem } from '../lib/types';
 
 interface Props {
   title: string;
   kind: MediaKind;
-  credits: CreditItem[];
+  credits: PersonCreditItem[];
   max?: number;
   prefix: string;
 }
@@ -38,7 +28,7 @@ export function PersonCreditsRail({ title, kind, credits, max = 30, prefix }: Pr
             id={m.id}
             kind={kind}
             title={(kind === 'movie' ? m.title : m.name) ?? ''}
-            posterPath={m.poster_path}
+            posterPath={m.poster_path ?? null}
             year={kind === 'movie' ? m.release_date : m.first_air_date}
             rating={m.vote_average}
           />

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { HorizontalScroll, SeeAllButton, SeeAllCard, Section } from '@/src/shared/ui';
 import { CastCard } from '@/src/features/media';
-import { normalizeCast } from '@/src/shared/lib';
+import { normalizeCast, routes } from '@/src/shared/lib';
 
 interface Props {
   tvId: number;
@@ -17,7 +17,7 @@ export function SeasonCast({ tvId, seasonNumber, cast, preview = 10, cardSize = 
   const normalized = normalizeCast(cast);
   const visible = normalized.slice(0, preview);
   const remaining = normalized.length - preview;
-  const goTo = () => router.push(`/cast/season/${tvId}/${seasonNumber}` as any);
+  const goTo = () => router.push(routes.seasonCast(tvId, seasonNumber));
 
   return (
     <Section title="Elenco da temporada" count={String(normalized.length)} spacing={40}>

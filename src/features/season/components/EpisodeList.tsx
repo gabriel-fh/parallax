@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { fonts, palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { EpisodeCard } from '@/src/features/media';
-import { padTwo } from '@/src/shared/lib';
+import { padTwo, routes } from '@/src/shared/lib';
 import type { EpisodeSummary } from '@/src/data/api/types';
 
 interface Props {
@@ -24,9 +24,7 @@ export function EpisodeList({ tvId, seasonNumber, episodes }: Props) {
           <EpisodeCard
             key={ep.id}
             episode={ep}
-            onPress={() =>
-              router.push(`/episode/${tvId}/${seasonNumber}/${ep.episode_number}` as any)
-            }
+            onPress={() => router.push(routes.episode(tvId, seasonNumber, ep.episode_number))}
           />
         ))}
       </View>

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { HorizontalScroll, SeeAllButton, SeeAllCard, Section } from '@/src/shared/ui';
+import { routes } from '@/src/shared/lib';
 import { CastCard } from '@/src/features/media';
 import type { CastMember } from '@/src/data/api/types';
 
@@ -25,7 +26,7 @@ export function GuestStars({
   const visible = guests.slice(0, preview);
   const remaining = guests.length - preview;
   const goTo = () =>
-    router.push(`/cast/episode/${tvId}/${seasonNumber}/${episodeNumber}` as any);
+    router.push(routes.episodeCast(tvId, seasonNumber, episodeNumber));
 
   return (
     <Section title="Participações" count={String(guests.length)} spacing={40}>

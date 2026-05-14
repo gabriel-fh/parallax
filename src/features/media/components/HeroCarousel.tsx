@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { fonts, palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
+import { routes } from '@/src/shared/lib';
 import { buildImageUrl } from '@/src/data/api/client';
 import type { TrendingItem } from '@/src/data/api/types';
 
@@ -150,7 +151,7 @@ function HeroSlide({
 
   const onPress = () => {
     const kind = item.media_type === 'tv' ? 'tv' : 'movie';
-    router.push(`/${kind}/${item.id}` as any);
+    router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id));
   };
 
   const photo = buildImageUrl(item.poster_path ?? item.backdrop_path, 'w780');

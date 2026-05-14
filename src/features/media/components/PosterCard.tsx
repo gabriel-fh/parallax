@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { palette, radii } from '@/src/shared/theme';
 import { Text, RatingBadge, MetaDot } from '@/src/shared/ui';
-import { formatYear } from '@/src/shared/lib';
+import { formatYear, routes } from '@/src/shared/lib';
 import { buildImageUrl } from '@/src/data/api/client';
 import type { MediaKind } from '@/src/data/api/types';
 
@@ -38,7 +38,8 @@ export function PosterCard({
   const metaLine = Math.round(14 * scale);
   const rankSize = Math.round(11 * scale);
 
-  const onPress = () => router.push(`/${kind}/${id}` as any);
+  const onPress = () =>
+    router.push(kind === 'tv' ? routes.tv(id) : routes.movie(id));
   const poster = buildImageUrl(posterPath, 'w500');
 
   return (

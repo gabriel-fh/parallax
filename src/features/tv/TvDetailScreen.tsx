@@ -1,8 +1,8 @@
 import { ScrollView, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
+import { formatDate, useIdParam } from '@/src/shared/lib';
 import {
   CastRail,
   DetailHeader,
@@ -14,29 +14,19 @@ import {
   VideoRail,
   WatchProvidersBlock,
 } from '@/src/features/media';
-import { useTvDetail } from '@/src/data/queries';
-import { formatDate } from '@/src/shared/lib';
-import { buildTvExternalLinks } from '@/src/features/movie/lib/externalLinks';
 import { TvQuickStats } from './components/TvQuickStats';
 import { NextEpisodeBanner } from './components/NextEpisodeBanner';
 import { SeasonsSection } from './components/SeasonsSection';
+import { useTvViewModel } from './lib/useTvViewModel';
 
 export function TvDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const tvId = Number(id);
-  const { data, isLoading, isError } = useTvDetail(tvId);
+  const tvId = useIdParam();
+  const vm = useTvViewModel(tvId);
 
-  if (isLoading) return <LoadingScreen />;
-  if (isError || !data) return <ErrorState />;
+  if (vm.loading) return <LoadingScreen />;
+  if (vm.error || !vm.data) return <ErrorState />;
 
-  const credits = data.aggregate_credits ?? data.credits;
-  const allVideos = data.videos?.results.filter((v) => v.site === 'YouTube') ?? [];
-  const trailers = allVideos.filter((v) => v.type === 'Trailer' || v.type === 'Teaser');
-  const more = allVideos.filter((v) => !trailers.includes(v));
-  const runtime = data.episode_run_time?.[0] ? `${data.episode_run_time[0]}m` : undefined;
-  const contentRating =
-    data.content_ratings?.results.find((r) => r.iso_3166_1 === 'BR')?.rating ??
-    data.content_ratings?.results.find((r) => r.iso_3166_1 === 'US')?.rating;
+  const { data, cast, videos, galleryImages, externalLinks, runtime, contentRating } = vm;
 
   return (
     <ScrollView
@@ -67,23 +57,15 @@ export function TvDetailScreen() {
 
       {data.next_episode_to_air ? <NextEpisodeBanner episode={data.next_episode_to_air} /> : null}
 
-      <CastRail kind="tv" id={data.id} cast={credits?.cast ?? []} />
+      <CastRail kind="tv" id={data.id} cast={cast} />
 
       <SeasonsSection tvId={tvId} seasons={data.seasons} />
 
-      <VideoRail title="Trailers" videos={trailers} showCount />
+      <VideoRail title="Trailers" videos={videos.trailers} showCount />
 
-      <GallerySection
-        kind="tv"
-        id={data.id}
-        allImages={[
-          ...(data.images?.backdrops ?? []),
-          ...(data.images?.posters ?? []),
-          ...(data.images?.logos ?? []),
-        ]}
-      />
+      <GallerySection kind="tv" id={data.id} allImages={galleryImages} />
 
-      <VideoRail title="Mais vídeos" videos={more} />
+      <VideoRail title="Mais vídeos" videos={videos.clips} />
 
       <FactsTable
         title="Detalhes"
@@ -104,7 +86,7 @@ export function TvDetailScreen() {
 
       <WatchProvidersBlock providers={data['watch/providers']} />
 
-      <ExternalLinksGroup links={buildTvExternalLinks(data.external_ids, data.homepage)} />
+      <ExternalLinksGroup links={externalLinks} />
 
       <SimilarRail title="Parecidas" kind="tv" data={data.similar?.results ?? []} />
       <SimilarRail title="Recomendadas" kind="tv" data={data.recommendations?.results ?? []} />

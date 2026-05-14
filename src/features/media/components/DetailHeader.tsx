@@ -13,7 +13,7 @@ import {
   Text,
 } from '@/src/shared/ui';
 import { buildImageUrl } from '@/src/data/api/client';
-import { usePreferences } from '@/src/stores/preferences';
+import { useBookmark } from '@/src/stores/useBookmark';
 import { formatYear } from '@/src/shared/lib';
 import type { MediaKind } from '@/src/data/api/types';
 import { HeroBackdrop } from './HeroBackdrop';
@@ -62,8 +62,7 @@ export function DetailHeader({
   status,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const bookmarked = usePreferences((s) => s.hasBookmark(id, kind));
-  const toggle = usePreferences((s) => s.toggleBookmark);
+  const [bookmarked, toggleBookmark] = useBookmark(id, kind);
 
   const bg = buildImageUrl(backdropPath ?? posterPath, 'w780');
   const poster = buildImageUrl(posterPath, 'w500');
@@ -80,7 +79,7 @@ export function DetailHeader({
           icon="bookmark"
           iconSize={16}
           active={bookmarked}
-          onPress={() => toggle(id, kind)}
+          onPress={toggleBookmark}
           accessibilityLabel={bookmarked ? 'Remover dos salvos' : 'Salvar'}
         />
       </View>

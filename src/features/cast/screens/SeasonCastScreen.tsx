@@ -1,33 +1,21 @@
-import { useMemo } from 'react';
-import { useLocalSearchParams } from 'expo-router';
 import { ErrorState, LoadingScreen } from '@/src/shared/ui';
-import { normalizeCast, normalizeCrew } from '@/src/shared/lib';
-import { useTvDetail, useTvSeason } from '@/src/data/queries';
+import { useSeasonParams } from '@/src/shared/lib';
 import { CastListView } from '../CastListView';
+import { useSeasonCastList } from '../lib/useSeasonCastList';
 
 export function SeasonCastScreen() {
-  const { tvId, seasonNumber } = useLocalSearchParams<{
-    tvId: string;
-    seasonNumber: string;
-  }>();
-  const tvIdNum = Number(tvId);
-  const seasonNum = Number(seasonNumber);
+  const { tvId, seasonNumber } = useSeasonParams();
+  const vm = useSeasonCastList(tvId, seasonNumber);
 
-  const tv = useTvDetail(tvIdNum);
-  const season = useTvSeason(tvIdNum, seasonNum);
-
-  const cast = useMemo(() => normalizeCast(season.data?.credits?.cast ?? []), [season.data]);
-  const crew = useMemo(() => normalizeCrew(season.data?.credits?.crew ?? []), [season.data]);
-
-  if (season.isLoading) return <LoadingScreen />;
-  if (season.isError || !season.data) return <ErrorState />;
+  if (vm.loading) return <LoadingScreen />;
+  if (vm.error) return <ErrorState />;
 
   return (
     <CastListView
-      eyebrow={tv.data?.name ?? ''}
-      title={`Elenco da temporada ${seasonNum}`}
-      cast={cast}
-      crew={crew}
+      eyebrow={vm.showName}
+      title={`Elenco da temporada ${seasonNumber}`}
+      cast={vm.cast}
+      crew={vm.crew}
     />
   );
 }

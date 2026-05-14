@@ -1,8 +1,8 @@
 import { ScrollView, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 
 import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
+import { formatCurrency, formatDate, formatRuntime, useIdParam } from '@/src/shared/lib';
 import {
   CastRail,
   DetailHeader,
@@ -15,23 +15,15 @@ import {
   VideoRail,
   WatchProvidersBlock,
 } from '@/src/features/media';
-import { useMovieDetail } from '@/src/data/queries';
-import { formatCurrency, formatDate, formatRuntime } from '@/src/shared/lib';
-import { extractMovieCrew } from './lib/crew';
-import { buildMovieExternalLinks } from './lib/externalLinks';
+import { useMovieViewModel } from './lib/useMovieViewModel';
 
 export function MovieDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const movieId = Number(id);
-  const { data, isLoading, isError } = useMovieDetail(movieId);
+  const vm = useMovieViewModel(useIdParam());
 
-  if (isLoading) return <LoadingScreen />;
-  if (isError || !data) return <ErrorState />;
+  if (vm.loading) return <LoadingScreen />;
+  if (vm.error || !vm.data) return <ErrorState />;
 
-  const crew = extractMovieCrew(data.credits);
-  const allVideos = data.videos?.results.filter((v) => v.site === 'YouTube') ?? [];
-  const trailers = allVideos.filter((v) => v.type === 'Trailer' || v.type === 'Teaser');
-  const more = allVideos.filter((v) => !trailers.includes(v));
+  const { data, crew, videos, galleryImages, externalLinks } = vm;
 
   return (
     <ScrollView
@@ -58,19 +50,11 @@ export function MovieDetailScreen() {
 
       <CastRail kind="movie" id={data.id} cast={data.credits?.cast ?? []} />
 
-      <VideoRail title="Trailers" videos={trailers} showCount />
+      <VideoRail title="Trailers" videos={videos.trailers} showCount />
 
-      <GallerySection
-        kind="movie"
-        id={data.id}
-        allImages={[
-          ...(data.images?.backdrops ?? []),
-          ...(data.images?.posters ?? []),
-          ...(data.images?.logos ?? []),
-        ]}
-      />
+      <GallerySection kind="movie" id={data.id} allImages={galleryImages} />
 
-      <VideoRail title="Mais vídeos" videos={more} />
+      <VideoRail title="Mais vídeos" videos={videos.clips} />
 
       <FactsTable
         title="Equipe"
@@ -97,7 +81,7 @@ export function MovieDetailScreen() {
 
       <WatchProvidersBlock providers={data['watch/providers']} />
 
-      <ExternalLinksGroup links={buildMovieExternalLinks(data.external_ids, data.homepage)} />
+      <ExternalLinksGroup links={externalLinks} />
 
       <SimilarRail title="Parecidos" kind="movie" data={data.similar?.results ?? []} />
       <SimilarRail title="Recomendados" kind="movie" data={data.recommendations?.results ?? []} />
