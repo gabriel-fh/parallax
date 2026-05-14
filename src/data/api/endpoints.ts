@@ -1,6 +1,9 @@
 import { tmdbClient } from './client';
 import type {
   CollectionDetail,
+  CompanyAlternativeNames,
+  CompanyDetail,
+  CompanyImages,
   Credits,
   EpisodeDetail,
   Genre,
@@ -120,6 +123,31 @@ const collections = {
     }),
 };
 
+const companies = {
+  detail: (id: number) => tmdbClient.get<CompanyDetail>(`company/${id}`),
+  alternativeNames: (id: number) =>
+    tmdbClient.get<CompanyAlternativeNames>(`company/${id}/alternative_names`),
+  images: (id: number) => tmdbClient.get<CompanyImages>(`company/${id}/images`),
+  movies: (id: number, page = 1, sortBy: string = 'popularity.desc') =>
+    tmdbClient.get<PagedResponse<MovieSummary>>('discover/movie', {
+      params: {
+        with_companies: id,
+        sort_by: sortBy,
+        include_adult: false,
+        page,
+      },
+    }),
+  tv: (id: number, page = 1, sortBy: string = 'popularity.desc') =>
+    tmdbClient.get<PagedResponse<TvSummary>>('discover/tv', {
+      params: {
+        with_companies: id,
+        sort_by: sortBy,
+        include_adult: false,
+        page,
+      },
+    }),
+};
+
 export const tmdb = {
   movies,
   tv,
@@ -129,6 +157,7 @@ export const tmdb = {
   discover,
   genres,
   collections,
+  companies,
 };
 
 export type TmdbApi = typeof tmdb;

@@ -1,25 +1,77 @@
-import { View } from 'react-native';
-import { EmptyState, ErrorState, Text } from '@/src/shared/ui';
+import { useCallback, useEffect, useRef } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  View,
+  type ListRenderItem,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { LoaderRail } from '@/src/features/media';
-import { SearchResultRow } from './SearchResultRow';
+import { palette } from '@/src/shared/theme';
+import { EmptyState, ErrorState, Text } from '@/src/shared/ui';
 import type { TrendingItem } from '@/src/data/api/types';
+
+import { SearchResultRow } from './SearchResultRow';
 
 interface Props {
   loading: boolean;
   error: boolean;
   data: TrendingItem[];
+  hasMore: boolean;
+  isFetchingMore: boolean;
+  onEndReached: () => void;
+  /** Used to scroll back to top when the active query changes. */
+  resetKey: string;
 }
 
-export function SearchResults({ loading, error, data }: Props) {
+function keyExtractor(item: TrendingItem) {
+  return `${item.media_type}-${item.id}`;
+}
+
+const renderItem: ListRenderItem<TrendingItem> = ({ item }) => (
+  <SearchResultRow item={item} />
+);
+
+const ITEM_SEPARATOR = () => <View style={styles.separator} />;
+
+export function SearchResults({
+  loading,
+  error,
+  data,
+  hasMore,
+  isFetchingMore,
+  onEndReached,
+  resetKey,
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const listRef = useRef<FlatList<TrendingItem>>(null);
+
+  /* Scroll back to top when the search term changes so users always see the
+     first results for their new query — even though we keep the previous data
+     visible via `placeholderData: keepPreviousData` to avoid flicker. */
+  useEffect(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [resetKey]);
+
+  /* Guard against duplicate fires while a fetch is already in flight or
+     when there's nothing else to load — FlatList can call this repeatedly
+     near the bottom. */
+  const handleEndReached = useCallback(() => {
+    if (!hasMore || isFetchingMore || loading) return;
+    onEndReached();
+  }, [hasMore, isFetchingMore, loading, onEndReached]);
+
   if (error) return <ErrorState />;
-  if (loading) {
+  if (loading && data.length === 0) {
     return (
       <View style={{ marginTop: 28 }}>
         <LoaderRail count={6} width={110} />
       </View>
     );
   }
-  if (data.length === 0) {
+  if (!loading && data.length === 0) {
     return (
       <EmptyState
         icon="search"
@@ -30,15 +82,46 @@ export function SearchResults({ loading, error, data }: Props) {
   }
 
   return (
-    <View style={{ marginTop: 22, paddingHorizontal: 20 }}>
-      <Text variant="small" style={{ marginBottom: 12 }}>
-        {data.length} resultado{data.length === 1 ? '' : 's'}
-      </Text>
-      <View style={{ gap: 8 }}>
-        {data.map((item) => (
-          <SearchResultRow key={`${item.media_type}-${item.id}`} item={item} />
-        ))}
-      </View>
-    </View>
+    <FlatList
+      ref={listRef}
+      data={data}
+      renderItem={renderItem}
+      keyExtractor={keyExtractor}
+      ItemSeparatorComponent={ITEM_SEPARATOR}
+      ListHeaderComponent={
+        <Text variant="small" style={styles.count}>
+          {data.length} resultado{data.length === 1 ? '' : 's'}
+          {hasMore ? '+' : ''}
+        </Text>
+      }
+      ListFooterComponent={
+        isFetchingMore ? (
+          <View style={styles.footer}>
+            <ActivityIndicator color={palette.textSecondary} />
+          </View>
+        ) : null
+      }
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.6}
+      contentContainerStyle={{
+        paddingTop: 22,
+        paddingHorizontal: 20,
+        paddingBottom: insets.bottom + 140,
+      }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+      removeClippedSubviews
+      initialNumToRender={8}
+      maxToRenderPerBatch={8}
+      windowSize={7}
+      updateCellsBatchingPeriod={50}
+    />
   );
 }
+
+const styles = StyleSheet.create({
+  count: { marginBottom: 12 },
+  separator: { height: 8 },
+  footer: { paddingVertical: 20, alignItems: 'center' },
+});

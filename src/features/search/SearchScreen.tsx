@@ -1,4 +1,4 @@
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { palette } from '@/src/shared/theme';
 import { SearchHeader } from './components/SearchHeader';
 import { SearchBar } from './components/SearchBar';
@@ -7,22 +7,42 @@ import { SearchDiscover } from './components/SearchDiscover';
 import { useSearch } from './lib/useSearch';
 
 export function SearchScreen() {
-  const { query, setQuery, isSearching, loading, error, items } = useSearch();
+  const {
+    query,
+    setQuery,
+    debouncedQuery,
+    isSearching,
+    loading,
+    error,
+    items,
+    hasMore,
+    isFetchingMore,
+    fetchMore,
+  } = useSearch();
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: palette.bg }}
-      contentContainerStyle={{ paddingBottom: 140 }}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
+    <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <SearchHeader />
       <SearchBar value={query} onChange={setQuery} />
       {isSearching ? (
-        <SearchResults loading={loading} error={error} data={items} />
+        <SearchResults
+          loading={loading}
+          error={error}
+          data={items}
+          hasMore={hasMore}
+          isFetchingMore={isFetchingMore}
+          onEndReached={fetchMore}
+          resetKey={debouncedQuery}
+        />
       ) : (
-        <SearchDiscover />
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: 140 }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <SearchDiscover />
+        </ScrollView>
       )}
-    </ScrollView>
+    </View>
   );
 }

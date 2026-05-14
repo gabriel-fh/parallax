@@ -6,3 +6,4 @@ export * from './genres';
 export * from './search';
 export * from './discover';
 export * from './collection';
+export * from './company';

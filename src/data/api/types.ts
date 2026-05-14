@@ -19,6 +19,43 @@ export interface ProductionCompany {
   origin_country: string;
 }
 
+export interface CompanyDetail {
+  id: number;
+  name: string;
+  description: string;
+  headquarters: string;
+  homepage: string;
+  logo_path: string | null;
+  origin_country: string;
+  parent_company: ProductionCompany | null;
+}
+
+export interface CompanyAlternativeName {
+  name: string;
+  type: string;
+}
+
+export interface CompanyAlternativeNames {
+  id: number;
+  results: CompanyAlternativeName[];
+}
+
+export interface CompanyLogo {
+  aspect_ratio: number;
+  file_path: string;
+  file_type: string;
+  height: number;
+  width: number;
+  id: string;
+  vote_average: number;
+  vote_count: number;
+}
+
+export interface CompanyImages {
+  id: number;
+  logos: CompanyLogo[];
+}
+
 export interface ProductionCountry {
   iso_3166_1: string;
   name: string;

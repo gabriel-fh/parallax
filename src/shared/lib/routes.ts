@@ -51,6 +51,15 @@ export const routes = {
 
   // Collection
   collection: (id: number | string): Href => `/collection/${id}` as Href,
+
+  // Company / production
+  company: (id: number | string): Href => `/company/${id}` as Href,
+  companyMovies: (id: number | string): Href => `/company/${id}/movies` as Href,
+  companyTv: (id: number | string): Href => `/company/${id}/tv` as Href,
+
+  // Person filmography
+  personMovies: (id: number | string): Href => `/person/${id}/movies` as Href,
+  personTv: (id: number | string): Href => `/person/${id}/tv` as Href,
 } as const;
 
 export type AppRoutes = typeof routes;

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
@@ -12,10 +13,12 @@ interface Props {
   item: TrendingItem;
 }
 
-export function SearchResultRow({ item }: Props) {
+function SearchResultRowImpl({ item }: Props) {
   if (item.media_type === 'person') return <PersonRow item={item} />;
   return <MediaRow item={item} />;
 }
+
+export const SearchResultRow = memo(SearchResultRowImpl);
 
 function PersonRow({ item }: Props) {
   return (
@@ -29,6 +32,8 @@ function PersonRow({ item }: Props) {
             source={{ uri: buildImageUrl(item.profile_path, 'w185') ?? undefined }}
             style={styles.fill}
             contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={`search-person-${item.id}`}
           />
         ) : (
           <Feather name="user" size={18} color={palette.textMuted} />
@@ -65,6 +70,8 @@ function MediaRow({ item }: Props) {
             source={{ uri: buildImageUrl(item.poster_path, 'w300') ?? undefined }}
             style={styles.fill}
             contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={`search-media-${item.id}`}
           />
         ) : (
           <Feather name="film" size={18} color={palette.textMuted} />

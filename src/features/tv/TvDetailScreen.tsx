@@ -1,8 +1,9 @@
 import { ScrollView, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
-import { formatDate, useIdParam } from '@/src/shared/lib';
+import { formatDate, routes, useIdParam } from '@/src/shared/lib';
 import {
   CastRail,
   DetailHeader,
@@ -83,6 +84,13 @@ export function TvDetailScreen() {
       />
 
       <LogoChipRail title="Emissoras" items={data.networks} fallbackIcon="tv" />
+
+      <LogoChipRail
+        title="Produtoras"
+        items={data.production_companies}
+        fallbackIcon="film"
+        onItemPress={(c) => router.push(routes.company(c.id))}
+      />
 
       <WatchProvidersBlock providers={data['watch/providers']} />
 

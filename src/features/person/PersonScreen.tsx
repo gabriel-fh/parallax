@@ -1,9 +1,10 @@
 import { ScrollView, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
 import { FactsTable, GallerySection } from '@/src/features/media';
-import { formatDate, useIdParam } from '@/src/shared/lib';
+import { formatDate, routes, useIdParam } from '@/src/shared/lib';
 
 import { PersonHero } from './components/PersonHero';
 import { PersonBiography } from './components/PersonBiography';
@@ -43,8 +44,20 @@ export function PersonScreen() {
         ]}
       />
 
-      <PersonCreditsRail title="Filmes" kind="movie" credits={movies} prefix="m" />
-      <PersonCreditsRail title="Séries" kind="tv" credits={shows} prefix="t" />
+      <PersonCreditsRail
+        title="Filmes"
+        kind="movie"
+        credits={movies}
+        prefix="m"
+        onSeeAll={() => router.push(routes.personMovies(data.id))}
+      />
+      <PersonCreditsRail
+        title="Séries"
+        kind="tv"
+        credits={shows}
+        prefix="t"
+        onSeeAll={() => router.push(routes.personTv(data.id))}
+      />
 
       <GallerySection
         kind="person"

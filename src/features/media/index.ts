@@ -23,3 +23,6 @@ export { ReviewCard } from './components/ReviewCard';
 export { DetailHeader } from './components/DetailHeader';
 export { SeasonSelector } from './components/SeasonSelector';
 export { GallerySection } from './components/GallerySection';
+export { MediaList } from './components/MediaList';
+export { MediaListHeader } from './components/MediaListHeader';
+export { MediaSummaryRow } from './components/MediaSummaryRow';

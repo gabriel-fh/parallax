@@ -10,13 +10,19 @@ interface Props {
   credits: PersonCreditItem[];
   max?: number;
   prefix: string;
+  onSeeAll?: () => void;
 }
 
-export function PersonCreditsRail({ title, kind, credits, max = 30, prefix }: Props) {
+export function PersonCreditsRail({ title, kind, credits, max = 30, prefix, onSeeAll }: Props) {
   if (!credits || credits.length === 0) return null;
   const items = credits.slice(0, max);
+  const total = credits.length;
   return (
-    <Section title={title} count={String(credits.length)}>
+    <Section
+      title={title}
+      count={String(total)}
+      onSeeAll={onSeeAll && total > items.length ? onSeeAll : undefined}
+    >
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

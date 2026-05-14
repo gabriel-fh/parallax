@@ -13,7 +13,8 @@ import {
     VideoRail,
     WatchProvidersBlock,
 } from "@/src/features/media";
-import { formatCurrency, formatDate, formatRuntime, useIdParam } from "@/src/shared/lib";
+import { formatCurrency, formatDate, formatRuntime, routes, useIdParam } from "@/src/shared/lib";
+import { router } from "expo-router";
 import { palette } from "@/src/shared/theme";
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from "@/src/shared/ui";
 import { useMovieViewModel } from "./lib/useMovieViewModel";
@@ -80,7 +81,12 @@ export function MovieDetailScreen() {
         ]}
       />
 
-      <LogoChipRail title="Produtoras" items={data.production_companies} fallbackIcon="film" />
+      <LogoChipRail
+        title="Produtoras"
+        items={data.production_companies}
+        fallbackIcon="film"
+        onItemPress={(c) => router.push(routes.company(c.id))}
+      />
 
       <WatchProvidersBlock providers={data["watch/providers"]} />
 

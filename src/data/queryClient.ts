@@ -34,6 +34,7 @@ export const queryKeys = {
   },
   search: {
     multi: (query: string, page = 1) => ['search', 'multi', query, page] as const,
+    infinite: (query: string) => ['search', 'infinite', query] as const,
   },
   discover: {
     movie: (params: object) => ['discover', 'movie', params] as const,
@@ -45,5 +46,18 @@ export const queryKeys = {
   },
   collection: {
     detail: (id: number) => ['collection', 'detail', id] as const,
+  },
+  company: {
+    detail: (id: number) => ['company', 'detail', id] as const,
+    alternativeNames: (id: number) => ['company', 'alt-names', id] as const,
+    images: (id: number) => ['company', 'images', id] as const,
+    movies: (id: number, page = 1, sortBy = 'popularity.desc') =>
+      ['company', 'movies', id, sortBy, page] as const,
+    tv: (id: number, page = 1, sortBy = 'popularity.desc') =>
+      ['company', 'tv', id, sortBy, page] as const,
+    moviesInfinite: (id: number, sortBy = 'popularity.desc') =>
+      ['company', 'movies', 'infinite', id, sortBy] as const,
+    tvInfinite: (id: number, sortBy = 'popularity.desc') =>
+      ['company', 'tv', 'infinite', id, sortBy] as const,
   },
 };
