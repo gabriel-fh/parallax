@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { palette } from '@/src/shared/theme';
-import { EmptyState, PillGroup, type PillOption } from '@/src/shared/ui';
-import { CastListHeader } from './components/CastListHeader';
+import { EmptyState, ListHeader, PillGroup, type PillOption } from '@/src/shared/ui';
 import { CastVirtualizedGrid } from './components/CastVirtualizedGrid';
 import { tag, type CastMemberInput, type CastTab, type TaggedMember } from './lib/types';
 
@@ -55,7 +54,7 @@ export function CastListView({
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
-      <CastListHeader eyebrow={eyebrow} title={title} />
+      <ListHeader eyebrow={eyebrow} title={title} />
       <PillGroup options={options} value={tab} onChange={setTab} bordered />
       {items.length === 0 ? (
         <EmptyState title="Nenhum registro disponível." />

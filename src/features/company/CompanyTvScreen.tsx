@@ -1,39 +1,30 @@
-import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { useCompanyDetail, useInfiniteCompanyTv } from '@/src/data/queries';
-import { MediaList, MediaListHeader } from '@/src/features/media';
+import { MediaList } from '@/src/features/media';
+import { ListHeader } from '@/src/shared/ui';
 import { useIdParam } from '@/src/shared/lib';
 import { palette } from '@/src/shared/theme';
-import type { TvSummary } from '@/src/data/api/types';
+
+import { useCompanyTvListViewModel } from './lib/useCompanyTvListViewModel';
 
 export function CompanyTvScreen() {
-  const id = useIdParam();
-  const detail = useCompanyDetail(id);
-  const query = useInfiniteCompanyTv(id);
-
-  const items = useMemo<TvSummary[]>(
-    () => query.data?.pages.flatMap((p) => p.results) ?? [],
-    [query.data],
-  );
-
-  const total = query.data?.pages[0]?.total_results ?? items.length;
+  const vm = useCompanyTvListViewModel(useIdParam());
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <MediaList
         kind="tv"
-        items={items}
-        loading={query.isLoading}
-        error={query.isError}
-        hasMore={!!query.hasNextPage}
-        isFetchingMore={query.isFetchingNextPage}
-        onEndReached={query.fetchNextPage}
+        items={vm.items}
+        loading={vm.loading}
+        error={vm.error}
+        hasMore={vm.hasMore}
+        isFetchingMore={vm.isFetchingMore}
+        onEndReached={vm.fetchMore}
         header={
-          <MediaListHeader
+          <ListHeader
             eyebrow="Séries"
-            title={detail.data?.name ?? ''}
-            subtitle={total > 0 ? `${total} ${total === 1 ? 'título' : 'títulos'}` : undefined}
+            title={vm.name}
+            subtitle={vm.total > 0 ? `${vm.total} ${vm.total === 1 ? 'título' : 'títulos'}` : undefined}
           />
         }
         emptyTitle="Nenhuma série encontrada."

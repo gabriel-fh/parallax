@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { HorizontalScroll, SeeAllButton, SeeAllCard, Section } from '@/src/shared/ui';
 import { CastCard } from './CastCard';
-import { normalizeCast, routes, type NormalizedCreditMember } from '@/src/shared/lib';
+import { normalizeCast, routes } from '@/src/shared/lib';
 import type { MediaKind } from '@/src/data/api/types';
 
 interface CastInput {
@@ -31,8 +31,15 @@ export function CastRail({ kind, id, cast, preview = 10, cardSize = 110 }: Props
   return (
     <Section title="Elenco" count={String(normalized.length)}>
       <HorizontalScroll gap={12}>
-        {visible.map((c, i) => (
-          <Member key={`${c.id}-${c.role}-${i}`} m={c} size={cardSize} />
+        {visible.map((m, i) => (
+          <CastCard
+            key={`${m.id}-${m.role}-${i}`}
+            id={m.id}
+            name={m.name}
+            role={m.role}
+            profilePath={m.profile_path}
+            size={cardSize}
+          />
         ))}
         {remaining > 0 ? (
           <SeeAllCard remaining={remaining} size={cardSize} onPress={onSeeAll} />
@@ -45,8 +52,4 @@ export function CastRail({ kind, id, cast, preview = 10, cardSize = 110 }: Props
       ) : null}
     </Section>
   );
-}
-
-function Member({ m, size }: { m: NormalizedCreditMember; size: number }) {
-  return <CastCard id={m.id} name={m.name} role={m.role} profilePath={m.profile_path} size={size} />;
 }

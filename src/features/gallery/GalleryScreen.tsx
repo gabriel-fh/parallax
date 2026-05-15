@@ -2,10 +2,9 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/src/shared/theme';
-import { EmptyState, ErrorState, LoadingScreen, PillGroup } from '@/src/shared/ui';
+import { EmptyState, ErrorState, ListHeader, LoadingScreen, PillGroup } from '@/src/shared/ui';
 import { useKindIdParams } from '@/src/shared/lib';
 
-import { GalleryHeader } from './components/GalleryHeader';
 import { MasonryList } from './components/MasonryList';
 import { useGalleryViewModel, type GalleryKind } from './lib/useGalleryViewModel';
 
@@ -19,7 +18,7 @@ export function GalleryScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
-      <GalleryHeader title={vm.title} />
+      <ListHeader eyebrow="Galeria" title={vm.title} />
       <PillGroup options={vm.options} value={vm.filter} onChange={vm.setFilter} bordered />
 
       {vm.visible.length === 0 ? (

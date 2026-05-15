@@ -2,18 +2,23 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/src/shared/theme';
-import { BackButton, Text } from '@/src/shared/ui';
+import { BackButton } from './BackButton';
+import { Text } from './Text';
 
 interface Props {
-  /** Small label above the title (kind: "Filmes" or "Séries"). */
+  /** Small label above the title (e.g. "Filmes", "Galeria", "Elenco"). */
   eyebrow: string;
-  /** Main title — usually the entity name. */
+  /** Main title — typically the entity name. */
   title: string;
   /** Optional secondary line (e.g. "120 títulos"). */
   subtitle?: string;
 }
 
-export function MediaListHeader({ eyebrow, title, subtitle }: Props) {
+/**
+ * Generic page header for list/detail screens: back button + eyebrow + title.
+ * Used by media, cast, gallery and any future "see all" page.
+ */
+export function ListHeader({ eyebrow, title, subtitle }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
@@ -24,7 +29,7 @@ export function MediaListHeader({ eyebrow, title, subtitle }: Props) {
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="mono" style={{ fontSize: 11, color: palette.textMuted, marginTop: 4 }}>
+          <Text variant="mono" style={styles.subtitle}>
             {subtitle}
           </Text>
         ) : null}
@@ -40,5 +45,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
+  },
+  subtitle: {
+    fontSize: 11,
+    color: palette.textMuted,
+    marginTop: 4,
   },
 });

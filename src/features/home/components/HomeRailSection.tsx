@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { palette } from '@/src/shared/theme';
 import { Section, Text } from '@/src/shared/ui';
 import { LoaderRail, PosterRail } from '@/src/features/media';
 import type { MediaKindFilter } from '@/src/stores/preferences';
 import type { MovieSummary, TvSummary } from '@/src/data/api/types';
+import { MiniLabel } from './MiniLabel';
 
 interface Props {
   kind: MediaKindFilter;
@@ -74,16 +74,6 @@ export function HomeRailSection({
   );
 }
 
-function MiniLabel({ label }: { label: string }) {
-  return (
-    <View style={styles.miniPill}>
-      <Text variant="caption" style={{ color: palette.textSecondary, fontSize: 11 }}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 20,
@@ -93,13 +83,4 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   subHeader: { marginTop: 24, paddingHorizontal: 20, marginBottom: 14 },
-  miniPill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.card,
-  },
 });

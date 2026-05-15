@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, Text } from '@/src/shared/ui';
 import type { TrendingItem } from '@/src/data/api/types';
 
 import { SearchResultRow } from './SearchResultRow';
+import { SearchResultSkeleton } from './SearchResultSkeleton';
 
 interface Props {
   loading: boolean;
@@ -120,43 +121,6 @@ export function SearchResults({
     />
   );
 }
-
-function SearchResultSkeleton({ opacity = 1 }: { opacity?: number }) {
-  return (
-    <View style={[skeletonStyles.row, { opacity }]}>
-      <View style={skeletonStyles.thumb} />
-      <View style={{ flex: 1, gap: 6 }}>
-        <View style={[skeletonStyles.line, { width: '30%', height: 11 }]} />
-        <View style={[skeletonStyles.line, { width: '75%', height: 15 }]} />
-        <View style={[skeletonStyles.line, { width: '40%', height: 11 }]} />
-      </View>
-    </View>
-  );
-}
-
-const skeletonStyles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    backgroundColor: palette.card,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
-  thumb: {
-    width: 48,
-    height: 70,
-    borderRadius: 6,
-    backgroundColor: palette.bg,
-  },
-  line: {
-    borderRadius: 4,
-    backgroundColor: palette.bg,
-  },
-});
 
 const styles = StyleSheet.create({
   count: { marginBottom: 12 },

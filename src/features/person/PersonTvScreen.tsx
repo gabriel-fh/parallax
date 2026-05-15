@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
-import { MediaList, MediaListHeader } from '@/src/features/media';
+import { MediaList } from '@/src/features/media';
+import { ListHeader } from '@/src/shared/ui';
 import { useIdParam } from '@/src/shared/lib';
 import { palette } from '@/src/shared/theme';
 import type { TvSummary } from '@/src/data/api/types';
@@ -19,10 +20,14 @@ export function PersonTvScreen() {
         loading={vm.loading}
         error={vm.error}
         header={
-          <MediaListHeader
+          <ListHeader
             eyebrow="Séries"
             title={vm.data?.name ?? ''}
-            subtitle={items.length > 0 ? `${items.length} ${items.length === 1 ? 'crédito' : 'créditos'}` : undefined}
+            subtitle={
+              items.length > 0
+                ? `${items.length} ${items.length === 1 ? 'crédito' : 'créditos'}`
+                : undefined
+            }
           />
         }
         emptyTitle="Nenhuma série encontrada."

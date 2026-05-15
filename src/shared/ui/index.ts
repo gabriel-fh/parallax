@@ -20,8 +20,9 @@ export { StatBar } from './StatBar';
 export { StatGrid } from './StatGrid';
 export type { StatGridItem } from './StatGrid';
 
-export { ExternalLink, ExternalLinksGroup } from './ExternalLink';
+export { ExternalLink } from './ExternalLink';
 export type { ExternalLinkData } from './ExternalLink';
+export { ExternalLinksGroup } from './ExternalLinksGroup';
 
 export { LoadingScreen } from './LoadingScreen';
 export { EmptyState } from './EmptyState';
@@ -35,5 +36,6 @@ export { SeeAllCard } from './SeeAllCard';
 
 export { Section } from './Section';
 export { SectionHeader } from './SectionHeader';
+export { ListHeader } from './ListHeader';
 
 export { HorizontalScroll } from './HorizontalScroll';
