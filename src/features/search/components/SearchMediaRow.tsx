@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { palette } from '@/src/shared/theme';
 import { MetaDot, RatingBadge, Text } from '@/src/shared/ui';
 import { buildImageUrl } from '@/src/data/api/client';
-import { formatYear, routes } from '@/src/shared/lib';
+import { formatYear, prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
 import type { TrendingItem } from '@/src/data/api/types';
 
 interface Props {
@@ -16,18 +16,25 @@ export function SearchMediaRow({ item }: Props) {
   const kind = item.media_type === 'tv' ? 'tv' : 'movie';
   const title = item.title ?? item.name ?? '';
   const date = item.release_date ?? item.first_air_date ?? '';
+  const poster = buildImageUrl(item.poster_path, 'w300');
+  const backdropSmall = buildImageUrl(item.backdrop_path, 'w300');
+
+  const onPress = () => {
+    rememberPlaceholder(kind, item.id, [backdropSmall, poster]);
+    prefetchImages([
+      backdropSmall,
+      buildImageUrl(item.backdrop_path, 'w780'),
+      buildImageUrl(item.poster_path, 'w780'),
+    ]);
+    router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id));
+  };
 
   return (
-    <Pressable
-      onPress={() =>
-        router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id))
-      }
-      style={styles.row}
-    >
+    <Pressable onPress={onPress} style={styles.row}>
       <View style={styles.thumb}>
         {item.poster_path ? (
           <Image
-            source={{ uri: buildImageUrl(item.poster_path, 'w300') ?? undefined }}
+            source={{ uri: poster ?? undefined }}
             style={styles.fill}
             contentFit="cover"
             cachePolicy="memory-disk"

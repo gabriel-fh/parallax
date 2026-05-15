@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { palette, radii } from '@/src/shared/theme';
 import { Text, RatingBadge, MetaDot } from '@/src/shared/ui';
-import { formatYear, routes } from '@/src/shared/lib';
+import { formatYear, prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
 import { buildImageUrl } from '@/src/data/api/client';
 import type { MediaKind } from '@/src/data/api/types';
 
@@ -12,6 +13,8 @@ interface Props {
   kind: MediaKind;
   title: string;
   posterPath: string | null;
+  /** Optional backdrop available on the list payload — used to prefetch the detail's hero. */
+  backdropPath?: string | null;
   year?: string;
   rating?: number;
   rank?: number;
@@ -25,6 +28,7 @@ export function PosterCard({
   kind,
   title,
   posterPath,
+  backdropPath,
   year,
   rating,
   rank,
@@ -38,9 +42,14 @@ export function PosterCard({
   const metaLine = Math.round(14 * scale);
   const rankSize = Math.round(11 * scale);
 
-  const onPress = () =>
-    router.push(kind === 'tv' ? routes.tv(id) : routes.movie(id));
   const poster = buildImageUrl(posterPath, 'w500');
+  const backdropSmall = buildImageUrl(backdropPath, 'w300');
+
+  const onPress = () => {
+    rememberPlaceholder(kind, id, [backdropSmall, poster]);
+    prefetchImages([backdropSmall, buildImageUrl(backdropPath, 'w780'), buildImageUrl(posterPath, 'w780')]);
+    router.push(kind === 'tv' ? routes.tv(id) : routes.movie(id));
+  };
 
   return (
     <Pressable
@@ -58,9 +67,7 @@ export function PosterCard({
           />
         ) : (
           <View style={[styles.image, styles.fallback]}>
-            <Text variant="overline" style={{ color: palette.textMuted }}>
-              sem pôster
-            </Text>
+            <Feather name="film" size={Math.round(28 * scale)} color={palette.textMuted} />
           </View>
         )}
         {typeof rank === 'number' ? (

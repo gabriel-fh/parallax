@@ -7,7 +7,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { buildImageUrl } from "@/src/data/api/client";
 import type { BelongsToCollection } from "@/src/data/api/types";
 import { useCollection } from "@/src/data/queries";
-import { routes } from "@/src/shared/lib";
+import { prefetchImages, rememberPlaceholder, routes } from "@/src/shared/lib";
 import { fonts, palette, radii, spacing } from "@/src/shared/theme";
 import { Text } from "@/src/shared/ui";
 
@@ -33,10 +33,23 @@ export function FilmSagaSection({ collection }: Props) {
 
   if (partsCount === 0) return null;
 
+  const backdropSmall = buildImageUrl(collection.backdrop_path, "w300");
+  const posterSmall = buildImageUrl(collection.poster_path, "w300");
+
+  const onPress = () => {
+    rememberPlaceholder("collection", collection.id, [backdropSmall, posterSmall]);
+    prefetchImages([
+      backdropSmall,
+      buildImageUrl(collection.backdrop_path, "w780"),
+      buildImageUrl(collection.poster_path, "w780"),
+    ]);
+    router.push(routes.collection(collection.id));
+  };
+
   return (
     <Animated.View entering={FadeInDown.duration(500).delay(100)} style={styles.container}>
       <Pressable
-        onPress={() => router.push(routes.collection(collection.id))}
+        onPress={onPress}
         style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}
       >
         {/* Main content: text left, posters right */}

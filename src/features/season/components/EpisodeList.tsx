@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { fonts, palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { EpisodeCard } from '@/src/features/media';
-import { padTwo, routes } from '@/src/shared/lib';
+import { padTwo, prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
+import { buildImageUrl } from '@/src/data/api/client';
 import type { EpisodeSummary } from '@/src/data/api/types';
 
 interface Props {
@@ -13,6 +14,17 @@ interface Props {
 }
 
 export function EpisodeList({ tvId, seasonNumber, episodes }: Props) {
+  const goToEpisode = (ep: EpisodeSummary) => {
+    const small = buildImageUrl(ep.still_path, 'w500');
+    rememberPlaceholder(
+      'episode',
+      `${tvId}-${seasonNumber}-${ep.episode_number}`,
+      small,
+    );
+    prefetchImages([small, buildImageUrl(ep.still_path, 'w780')]);
+    router.push(routes.episode(tvId, seasonNumber, ep.episode_number));
+  };
+
   return (
     <View style={{ marginTop: 44 }}>
       <View style={styles.header}>
@@ -21,11 +33,7 @@ export function EpisodeList({ tvId, seasonNumber, episodes }: Props) {
       </View>
       <View style={{ paddingHorizontal: 20 }}>
         {episodes.map((ep) => (
-          <EpisodeCard
-            key={ep.id}
-            episode={ep}
-            onPress={() => router.push(routes.episode(tvId, seasonNumber, ep.episode_number))}
-          />
+          <EpisodeCard key={ep.id} episode={ep} onPress={() => goToEpisode(ep)} />
         ))}
       </View>
     </View>

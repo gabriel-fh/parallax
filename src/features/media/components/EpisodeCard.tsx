@@ -34,7 +34,9 @@ export function EpisodeCard({ episode, onPress }: Props) {
             recyclingKey={`ep-${episode.id}`}
           />
         ) : (
-          <View style={[styles.image, { backgroundColor: palette.card }]} />
+          <View style={[styles.image, styles.stillFallback]}>
+            <Feather name="tv" size={20} color={palette.textMuted} />
+          </View>
         )}
       </View>
 
@@ -91,6 +93,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.card,
   },
   image: { width: '100%', height: '100%' },
+  stillFallback: { backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },

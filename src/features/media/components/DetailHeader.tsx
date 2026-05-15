@@ -1,5 +1,6 @@
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -14,7 +15,7 @@ import {
 } from '@/src/shared/ui';
 import { buildImageUrl } from '@/src/data/api/client';
 import { useBookmark } from '@/src/stores/useBookmark';
-import { formatYear } from '@/src/shared/lib';
+import { formatYear, getPlaceholder, resolveHeroImage } from '@/src/shared/lib';
 import type { MediaKind } from '@/src/data/api/types';
 import { HeroBackdrop } from './HeroBackdrop';
 
@@ -66,11 +67,19 @@ export function DetailHeader({
 
   const bg = buildImageUrl(backdropPath ?? posterPath, 'w780');
   const poster = buildImageUrl(posterPath, 'w500');
+  const cachedFromCard = getPlaceholder(kind, id);
+  const posterImage = resolveHeroImage(kind, id, poster);
 
   return (
     <View>
       <View style={{ width: WIDTH, height: BACKDROP_HEIGHT }}>
-        <HeroBackdrop imageUrl={bg} gradient={DETAIL_GRADIENT} locations={DETAIL_LOCATIONS} />
+        <HeroBackdrop
+          imageUrl={bg}
+          placeholderUrls={cachedFromCard}
+          fallbackIcon="film"
+          gradient={DETAIL_GRADIENT}
+          locations={DETAIL_LOCATIONS}
+        />
       </View>
 
       <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
@@ -90,9 +99,20 @@ export function DetailHeader({
       >
         <View style={styles.posterFrame}>
           {poster ? (
-            <Image source={{ uri: poster }} style={styles.poster} contentFit="cover" transition={300} />
+            <Image
+              source={{ uri: poster }}
+              placeholder={posterImage.placeholder}
+              placeholderContentFit="cover"
+              style={styles.poster}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              recyclingKey={`detail-poster-${kind}-${id}`}
+              transition={posterImage.transition}
+            />
           ) : (
-            <View style={[styles.poster, { backgroundColor: palette.card }]} />
+            <View style={[styles.poster, styles.posterFallback]}>
+              <Feather name="film" size={32} color={palette.textMuted} />
+            </View>
           )}
         </View>
 
@@ -198,6 +218,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.card,
   },
   poster: { width: '100%', height: '100%' },
+  posterFallback: { backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
   titleBlock: {
     flex: 1,
     minHeight: POSTER_HEIGHT,

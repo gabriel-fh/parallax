@@ -25,6 +25,7 @@ export function LibraryGrid({ items, cardWidth = 150 }: Props) {
             kind={bookmark.kind}
             title={m ? m.title : t!.name}
             posterPath={data.poster_path}
+            backdropPath={data.backdrop_path}
             year={m ? m.release_date : t!.first_air_date}
             rating={data.vote_average}
             width={cardWidth}

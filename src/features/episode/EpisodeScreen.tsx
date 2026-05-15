@@ -29,6 +29,7 @@ export function EpisodeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <EpisodeHero
+        tvId={tvId}
         tv={tv}
         season={season}
         episode={episode}

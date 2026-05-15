@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { buildImageUrl } from '@/src/data/api/client';
-import { routes } from '@/src/shared/lib';
+import { prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
 import type { TrendingItem } from '@/src/data/api/types';
 
 interface Props {
@@ -13,12 +13,20 @@ interface Props {
 }
 
 export function SearchPersonRow({ item }: Props) {
+  const photo = buildImageUrl(item.profile_path, 'w185');
+
+  const onPress = () => {
+    rememberPlaceholder('person', item.id, photo);
+    prefetchImages([buildImageUrl(item.profile_path, 'w780')]);
+    router.push(routes.person(item.id));
+  };
+
   return (
-    <Pressable onPress={() => router.push(routes.person(item.id))} style={styles.row}>
+    <Pressable onPress={onPress} style={styles.row}>
       <View style={styles.thumbCircle}>
         {item.profile_path ? (
           <Image
-            source={{ uri: buildImageUrl(item.profile_path, 'w185') ?? undefined }}
+            source={{ uri: photo ?? undefined }}
             style={styles.fill}
             contentFit="cover"
             cachePolicy="memory-disk"

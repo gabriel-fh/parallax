@@ -1,7 +1,7 @@
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { HeroBackdrop, HeroTopBar, MonogramHeader } from '@/src/features/media';
 import { buildImageUrl } from '@/src/data/api/client';
-import { episodeLabel, formatDate, formatRuntime } from '@/src/shared/lib';
+import { episodeLabel, formatDate, formatRuntime, getPlaceholder } from '@/src/shared/lib';
 import type { EpisodeDetail, SeasonDetail, TvDetail } from '@/src/data/api/types';
 
 const { width: WIDTH } = Dimensions.get('window');
@@ -16,6 +16,7 @@ const EPISODE_GRADIENT: [string, string, string, string] = [
 const EPISODE_LOCATIONS: [number, number, number, number] = [0, 0.35, 0.85, 1];
 
 interface Props {
+  tvId: number;
   tv?: TvDetail;
   season?: SeasonDetail;
   episode: EpisodeDetail;
@@ -23,12 +24,19 @@ interface Props {
   episodeNum: number;
 }
 
-export function EpisodeHero({ tv, season, episode, seasonNum, episodeNum }: Props) {
+export function EpisodeHero({ tvId, tv, season, episode, seasonNum, episodeNum }: Props) {
   const still = buildImageUrl(episode.still_path ?? tv?.backdrop_path, 'w780');
   const crumb = `${tv?.name ?? ''}  ·  ${season?.name ?? `Temporada ${seasonNum}`}`;
+  const cachedFromCard = getPlaceholder('episode', `${tvId}-${seasonNum}-${episodeNum}`);
   return (
     <View style={styles.hero}>
-      <HeroBackdrop imageUrl={still} gradient={EPISODE_GRADIENT} locations={EPISODE_LOCATIONS} />
+      <HeroBackdrop
+        imageUrl={still}
+        placeholderUrls={cachedFromCard}
+        fallbackIcon="tv"
+        gradient={EPISODE_GRADIENT}
+        locations={EPISODE_LOCATIONS}
+      />
       <HeroTopBar crumb={crumb} />
       <MonogramHeader
         monogramSize={56}

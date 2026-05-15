@@ -26,6 +26,7 @@ export function PersonScreen() {
       showsVerticalScrollIndicator={false}
     >
       <PersonHero
+        id={data.id}
         name={data.name}
         knownForDepartment={data.known_for_department}
         profilePath={data.profile_path}

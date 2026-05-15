@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import AntDesign from '@expo/vector-icons/AntDesign';
+import { Feather } from '@expo/vector-icons';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -12,7 +13,7 @@ import Animated, {
 
 import { fonts, palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
-import { routes } from '@/src/shared/lib';
+import { prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
 import { buildImageUrl } from '@/src/data/api/client';
 import type { TrendingItem } from '@/src/data/api/types';
 
@@ -54,12 +55,15 @@ export function HeroSlide({
     ],
   }));
 
+  const photo = buildImageUrl(item.poster_path ?? item.backdrop_path, 'w780');
+
   const onPress = () => {
     const kind = item.media_type === 'tv' ? 'tv' : 'movie';
+    const backdropSmall = buildImageUrl(item.backdrop_path, 'w300');
+    rememberPlaceholder(kind, item.id, [backdropSmall, photo]);
+    prefetchImages([backdropSmall, buildImageUrl(item.backdrop_path, 'w780')]);
     router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id));
   };
-
-  const photo = buildImageUrl(item.poster_path ?? item.backdrop_path, 'w780');
   const title = item.title ?? item.name ?? '';
   const year = (item.release_date ?? item.first_air_date ?? '').slice(0, 4);
   const rating =
@@ -82,7 +86,9 @@ export function HeroSlide({
               cachePolicy="memory-disk"
             />
           ) : (
-            <View style={{ flex: 1, backgroundColor: palette.card }} />
+            <View style={[{ flex: 1, backgroundColor: palette.card }, styles.heroFallback]}>
+              <Feather name="film" size={48} color={palette.textMuted} />
+            </View>
           )}
         </Animated.View>
 
@@ -125,6 +131,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: palette.card,
   },
+  heroFallback: { alignItems: 'center', justifyContent: 'center' },
   text: { position: 'absolute', bottom: 20, left: 20, right: 20, gap: 10 },
   ratingBadge: {
     alignSelf: 'flex-start',

@@ -3,7 +3,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { buildImageUrl } from "@/src/data/api/client";
 import { HeroBackdrop, HeroTopBar, InlineOverview } from "@/src/features/media";
-import { formatRating, formatVotes, useIdParam } from "@/src/shared/lib";
+import { formatRating, formatVotes, getPlaceholder, useIdParam } from "@/src/shared/lib";
 import { fonts, palette } from "@/src/shared/theme";
 import { ErrorState, LoadingScreen, StatGrid, Text, type StatGridItem } from "@/src/shared/ui";
 
@@ -22,6 +22,7 @@ export function CollectionScreen() {
 
   const { data, chronological, aggregates } = vm;
   const bg = buildImageUrl(data.backdrop_path ?? data.poster_path, "w780");
+  const cachedFromCard = getPlaceholder("collection", id);
 
   const stats: StatGridItem[] = [
     { label: "Filmes", value: String(aggregates.count) },
@@ -43,7 +44,7 @@ export function CollectionScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.hero}>
-        <HeroBackdrop imageUrl={bg} />
+        <HeroBackdrop imageUrl={bg} placeholderUrls={cachedFromCard} />
         <HeroTopBar />
 
         <View style={styles.heroBottom}>

@@ -4,7 +4,13 @@ import { router } from 'expo-router';
 import { fonts, palette, radii } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { buildImageUrl } from '@/src/data/api/client';
-import { getInitials, clamp, routes } from '@/src/shared/lib';
+import {
+  clamp,
+  getInitials,
+  prefetchImages,
+  rememberPlaceholder,
+  routes,
+} from '@/src/shared/lib';
 
 interface Props {
   id: number;
@@ -24,7 +30,11 @@ export function CastCard({ id, name, role, profilePath, size = 110 }: Props) {
   const roleLine = Math.round(roleSize * 1.3);
   const initialsSize = Math.round(size * 0.34);
 
-  const onPress = () => router.push(routes.person(id));
+  const onPress = () => {
+    rememberPlaceholder('person', id, photo);
+    prefetchImages([buildImageUrl(profilePath, 'w780')]);
+    router.push(routes.person(id));
+  };
 
   return (
     <Pressable onPress={onPress} style={{ width: size }}>

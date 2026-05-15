@@ -36,6 +36,7 @@ export function PosterRail({ data, kind, ranked, posterWidth = 151 }: Props) {
             kind={kind}
             title={title}
             posterPath={item.poster_path}
+            backdropPath={item.backdrop_path}
             year={date}
             rating={item.vote_average}
             rank={ranked ? index + 1 : undefined}

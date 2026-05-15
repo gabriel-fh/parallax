@@ -3,9 +3,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import AntDesign from '@expo/vector-icons/AntDesign';
+import { Feather } from '@expo/vector-icons';
 
 import { buildImageUrl } from '@/src/data/api/client';
-import { formatRating, formatYear, routes } from '@/src/shared/lib';
+import {
+  formatRating,
+  formatYear,
+  prefetchImages,
+  rememberPlaceholder,
+  routes,
+} from '@/src/shared/lib';
 import { fonts, palette, radii } from '@/src/shared/theme';
 import { MetaDot, Text } from '@/src/shared/ui';
 import type { MediaKind, MovieSummary, TvSummary } from '@/src/data/api/types';
@@ -27,12 +34,21 @@ function MediaSummaryRowImpl({ kind, item, eyebrow }: Props) {
       ? (item as MovieSummary).release_date
       : (item as TvSummary).first_air_date;
   const poster = buildImageUrl(item.poster_path, 'w300');
+  const backdropSmall = buildImageUrl(item.backdrop_path, 'w300');
+
+  const onPress = () => {
+    rememberPlaceholder(kind, item.id, [backdropSmall, poster]);
+    prefetchImages([
+      backdropSmall,
+      buildImageUrl(item.backdrop_path, 'w780'),
+      buildImageUrl(item.poster_path, 'w780'),
+    ]);
+    router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id));
+  };
 
   return (
     <Pressable
-      onPress={() =>
-        router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id))
-      }
+      onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
     >
       <View style={styles.posterFrame}>
@@ -45,7 +61,9 @@ function MediaSummaryRowImpl({ kind, item, eyebrow }: Props) {
             recyclingKey={`media-row-${kind}-${item.id}`}
           />
         ) : (
-          <View style={[styles.poster, { backgroundColor: palette.cardRaised }]} />
+          <View style={[styles.poster, styles.posterFallback]}>
+            <Feather name="film" size={22} color={palette.textMuted} />
+          </View>
         )}
       </View>
 
@@ -124,6 +142,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.card,
   },
   poster: { width: '100%', height: '100%' },
+  posterFallback: { backgroundColor: palette.cardRaised, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, paddingTop: 2 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
 });

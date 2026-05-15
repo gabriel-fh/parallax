@@ -27,7 +27,7 @@ export function SeasonScreen() {
       contentContainerStyle={{ paddingBottom: 60 }}
       showsVerticalScrollIndicator={false}
     >
-      <SeasonHero tv={tv} season={season} averageRating={aggregates.averageRating} />
+      <SeasonHero tvId={tvId} tv={tv} season={season} averageRating={aggregates.averageRating} />
       <InlineOverview text={season.overview} />
       <SeasonStats season={season} />
       <SeasonCast tvId={tvId} seasonNumber={seasonNumber} cast={cast} />

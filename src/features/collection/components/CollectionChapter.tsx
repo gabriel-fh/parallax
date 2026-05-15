@@ -2,10 +2,17 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import AntDesign from '@expo/vector-icons/AntDesign';
+import { Feather } from '@expo/vector-icons';
 
 import { fonts, palette, radii } from '@/src/shared/theme';
 import { MetaDot, Text } from '@/src/shared/ui';
-import { formatRating, formatYear, routes } from '@/src/shared/lib';
+import {
+  formatRating,
+  formatYear,
+  prefetchImages,
+  rememberPlaceholder,
+  routes,
+} from '@/src/shared/lib';
 import { buildImageUrl } from '@/src/data/api/client';
 import type { MovieSummary } from '@/src/data/api/types';
 
@@ -16,9 +23,22 @@ interface Props {
 
 export function CollectionChapter({ index, movie }: Props) {
   const poster = buildImageUrl(movie.poster_path, 'w300');
+
+  const backdropSmall = buildImageUrl(movie.backdrop_path, 'w300');
+
+  const onPress = () => {
+    rememberPlaceholder('movie', movie.id, [backdropSmall, poster]);
+    prefetchImages([
+      backdropSmall,
+      buildImageUrl(movie.backdrop_path, 'w780'),
+      buildImageUrl(movie.poster_path, 'w780'),
+    ]);
+    router.push(routes.movie(movie.id));
+  };
+
   return (
     <Pressable
-      onPress={() => router.push(routes.movie(movie.id))}
+      onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
     >
       <Text style={styles.index}>{String(index).padStart(2, '0')}</Text>
@@ -33,7 +53,9 @@ export function CollectionChapter({ index, movie }: Props) {
             recyclingKey={`coll-part-${movie.id}`}
           />
         ) : (
-          <View style={[styles.poster, { backgroundColor: palette.cardRaised }]} />
+          <View style={[styles.poster, styles.posterFallback]}>
+            <Feather name="film" size={20} color={palette.textMuted} />
+          </View>
         )}
       </View>
 
@@ -114,6 +136,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.card,
   },
   poster: { width: '100%', height: '100%' },
+  posterFallback: { backgroundColor: palette.cardRaised, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, paddingTop: 2 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
 });
