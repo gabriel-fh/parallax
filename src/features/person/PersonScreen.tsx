@@ -2,13 +2,13 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { palette } from '@/src/shared/theme';
-import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
-import { FactsTable, GallerySection } from '@/src/features/media';
+import { ErrorState, ExternalLinksGroup, LoadingScreen, Section } from '@/src/shared/ui';
+import { FactsTable, GallerySection, PosterRail } from '@/src/features/media';
 import { formatDate, routes, useIdParam } from '@/src/shared/lib';
+import type { MovieSummary, TvSummary } from '@/src/data/api/types';
 
 import { PersonHero } from './components/PersonHero';
 import { PersonBiography } from './components/PersonBiography';
-import { PersonCreditsRail } from './components/PersonCreditsRail';
 import { usePersonViewModel } from './lib/usePersonViewModel';
 
 export function PersonScreen() {
@@ -44,20 +44,25 @@ export function PersonScreen() {
         ]}
       />
 
-      <PersonCreditsRail
-        title="Filmes"
-        kind="movie"
-        credits={movies}
-        prefix="m"
-        onSeeAll={() => router.push(routes.personMovies(data.id))}
-      />
-      <PersonCreditsRail
-        title="Séries"
-        kind="tv"
-        credits={shows}
-        prefix="t"
-        onSeeAll={() => router.push(routes.personTv(data.id))}
-      />
+      {movies.length > 0 ? (
+        <Section
+          title="Filmes"
+          count={String(movies.length)}
+          onSeeAll={() => router.push(routes.personMovies(data.id))}
+        >
+          <PosterRail kind="movie" data={movies as unknown as MovieSummary[]} />
+        </Section>
+      ) : null}
+
+      {shows.length > 0 ? (
+        <Section
+          title="Séries"
+          count={String(shows.length)}
+          onSeeAll={() => router.push(routes.personTv(data.id))}
+        >
+          <PosterRail kind="tv" data={shows as unknown as TvSummary[]} />
+        </Section>
+      ) : null}
 
       <GallerySection
         kind="person"

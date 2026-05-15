@@ -23,11 +23,18 @@ export function usePersonViewModel(id: number): PersonViewModel {
   const { movies, shows } = useMemo(() => {
     const cast = (data?.combined_credits?.cast ?? []) as PersonCreditItem[];
     const crew = (data?.combined_credits?.crew ?? []) as PersonCreditItem[];
-    const all = [...cast, ...crew];
-    return {
-      movies: all.filter((c) => c.media_type === 'movie'),
-      shows: all.filter((c) => c.media_type === 'tv'),
+    const dedupByMediaType = (kind: 'movie' | 'tv') => {
+      const seen = new Set<number>();
+      const out: PersonCreditItem[] = [];
+      for (const c of [...cast, ...crew]) {
+        if (c.media_type !== kind) continue;
+        if (seen.has(c.id)) continue;
+        seen.add(c.id);
+        out.push(c);
+      }
+      return out.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
     };
+    return { movies: dedupByMediaType('movie'), shows: dedupByMediaType('tv') };
   }, [data?.combined_credits]);
 
   const age = useMemo(

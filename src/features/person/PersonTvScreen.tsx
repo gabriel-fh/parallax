@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { MediaList, MediaListHeader } from '@/src/features/media';
@@ -10,17 +9,7 @@ import { usePersonViewModel } from './lib/usePersonViewModel';
 
 export function PersonTvScreen() {
   const vm = usePersonViewModel(useIdParam());
-
-  const items = useMemo<TvSummary[]>(() => {
-    const seen = new Set<number>();
-    const result: TvSummary[] = [];
-    for (const t of vm.shows) {
-      if (seen.has(t.id)) continue;
-      seen.add(t.id);
-      result.push(t as unknown as TvSummary);
-    }
-    return result.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
-  }, [vm.shows]);
+  const items = vm.shows as unknown as TvSummary[];
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>

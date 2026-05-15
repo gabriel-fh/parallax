@@ -13,12 +13,13 @@ import type { MediaKind, MovieSummary, TvSummary } from '@/src/data/api/types';
 interface Props {
   kind: MediaKind;
   item: MovieSummary | TvSummary;
+  eyebrow?: string;
 }
 
-const POSTER_W = 78;
+const POSTER_W = 92;
 const POSTER_H = Math.round(POSTER_W * 1.5);
 
-function MediaSummaryRowImpl({ kind, item }: Props) {
+function MediaSummaryRowImpl({ kind, item, eyebrow }: Props) {
   const title =
     kind === 'movie' ? (item as MovieSummary).title : (item as TvSummary).name;
   const date =
@@ -49,6 +50,11 @@ function MediaSummaryRowImpl({ kind, item }: Props) {
       </View>
 
       <View style={styles.body}>
+        {eyebrow ? (
+          <Text variant="small" style={{ color: palette.textSecondary, marginBottom: 4 }}>
+            {eyebrow}
+          </Text>
+        ) : null}
         <Text
           numberOfLines={2}
           style={{
