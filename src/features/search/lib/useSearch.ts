@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useInfiniteSearchMulti } from '@/src/data/queries';
 import type { TrendingItem } from '@/src/data/api/types';
 import { useDebouncedValue } from './useDebounced';
@@ -8,18 +9,40 @@ const DEBOUNCE_MS = 350;
 
 export function useSearch() {
   const [query, setQuery] = useState('');
+  const queryClient = useQueryClient();
   /* When the user clears the field (X button) we flush the debounce
-     immediately. Otherwise the previous term lingered as the debounced value
-     for 350ms and could trigger a "keepPreviousData" flash if the user
-     started typing a brand-new term within that window. */
-  const debounced = useDebouncedValue(query, query.trim() === '' ? 0 : DEBOUNCE_MS);
-  const result = useInfiniteSearchMulti(debounced);
+     synchronously. A 0ms timer wasn't enough: if the user pressed X and
+     started typing again within the same React render batch, the cleanup
+     would cancel the 0ms timer before it fired and the previous term would
+     linger as the debounced value for ~350ms — long enough to flash the
+     previous results on screen. */
+  const debounced = useDebouncedValue(query, DEBOUNCE_MS, query.trim() === '');
+
+  useEffect(() => {
+    if (debounced.trim() === '') {
+      queryClient.removeQueries({ queryKey: ['search', 'infinite'] });
+    }
+  }, [debounced, queryClient]);
+
+  const previousDebouncedRef = useRef('');
+  const allowCarryover = previousDebouncedRef.current.trim() !== '';
+  useEffect(() => {
+    previousDebouncedRef.current = debounced;
+  }, [debounced]);
+
+  const result = useInfiniteSearchMulti(debounced, allowCarryover);
   const isSearching = debounced.trim().length >= MIN_QUERY_LENGTH;
 
-  const items = useMemo<TrendingItem[]>(
-    () => result.data?.pages.flatMap((p) => p.results) ?? [],
-    [result.data],
-  );
+  const items = useMemo<TrendingItem[]>(() => {
+    const all = result.data?.pages.flatMap((p) => p.results) ?? [];
+    const seen = new Set<string>();
+    return all.filter((item) => {
+      const key = `${item.media_type}-${item.id}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [result.data]);
 
   return {
     query,

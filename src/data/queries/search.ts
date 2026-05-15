@@ -12,7 +12,7 @@ export function useSearchMulti(query: string, page = 1) {
   });
 }
 
-export function useInfiniteSearchMulti(query: string) {
+export function useInfiniteSearchMulti(query: string, allowCarryover = true) {
   const trimmed = query.trim();
   const enabled = trimmed.length >= 2;
   return useInfiniteQuery({
@@ -28,12 +28,15 @@ export function useInfiniteSearchMulti(query: string) {
        `keepPreviousData`; checking the shared prefix avoids that while
        preserving the smooth transition during iterative typing. */
     placeholderData: (previousData, previousQuery) => {
+      /* `allowCarryover` is false when the caller knows the previous debounced
+         value was empty (the user cleared the input). In that case React
+         Query's `previousQuery` still points to the last *successful* search
+         — skipping over the disabled empty observation — so without this
+         guard a new term that happens to share a prefix with the prior one
+         would briefly render the prior results. */
+      if (!allowCarryover) return undefined;
       if (!previousData || !previousQuery) return undefined;
       const prevTerm = ((previousQuery.queryKey[2] as string | undefined) ?? '').trim();
-      /* Bail when either side is empty. Without the `!trimmed` guard,
-         `prevTerm.startsWith('')` would always succeed and the cleared
-         state would carry the previous results forward into the next
-         search. */
       if (!prevTerm || !trimmed) return undefined;
       return trimmed.startsWith(prevTerm) || prevTerm.startsWith(trimmed)
         ? previousData
