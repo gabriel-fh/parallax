@@ -45,7 +45,7 @@ export function EpisodeScreen() {
       gradient={EPISODE_GRADIENT}
       gradientLocations={EPISODE_LOCATIONS}
       heroHeight={HERO_HEIGHT}
-      title={`${episode.name || `Episódio ${episodeNumber}`}  —  T${String(seasonNumber).padStart(2, '0')} · Ep. ${String(episodeNumber).padStart(2, '0')}`}
+      title={`T${String(seasonNumber).padStart(2, '0')} · Ep. ${String(episodeNumber).padStart(2, '0')}  —  ${episode.name || `Episódio ${episodeNumber}`}`}
       crumb={crumb}
       heroContent={
         <EpisodeHero

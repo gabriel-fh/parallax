@@ -1,3 +1,107 @@
+// TODO: Scroll-to-dismiss (Spotify-style) — Caminho 2
+//
+// OBJETIVO
+// Quando o usuário está no topo do scroll (scrollY = 0) e continua arrastando
+// para baixo, a tela inteira começa a descer. Se passar do threshold (~40% da
+// altura da tela), fecha com router.back(). Se soltar antes, volta ao lugar com
+// spring animation. Idêntico ao comportamento do player do Spotify.
+//
+// DEPENDÊNCIAS NECESSÁRIAS
+// - react-native-gesture-handler (já instalado via Expo)
+// - react-native-reanimated 4.x (já instalado)
+// - Nenhuma lib nova necessária
+//
+// PASSO 1 — Substituir Animated.ScrollView por ScrollView do gesture handler
+// Trocar:
+//   import Animated from 'react-native-reanimated'
+//   <Animated.ScrollView onScroll={scrollHandler} ...>
+// Por:
+//   import { ScrollView } from 'react-native-gesture-handler'
+//   const animatedScrollRef = useAnimatedRef<Animated.ScrollView>()
+//   <Animated.ScrollView ref={animatedScrollRef} onScroll={scrollHandler} ...>
+// Isso permite que o GestureDetector coexista com o ScrollView.
+//
+// PASSO 2 — Criar o PanGesture de dismiss
+// const translateY = useSharedValue(0)
+// const atTop = useSharedValue(true) // true quando scrollY === 0
+//
+// Atualizar o scrollHandler para rastrear se está no topo:
+//   onScroll: (e) => {
+//     scrollY.value = e.contentOffset.y
+//     atTop.value = e.contentOffset.y <= 0
+//   }
+//
+// Criar o gesto:
+//   const panGesture = Gesture.Pan()
+//     .activeOffsetY([0, 10])          // só ativa se arrastar para baixo
+//     .failOffsetY(-5)                 // falha se arrastar para cima (cede ao scroll)
+//     .simultaneousWithExternalGesture(scrollRef) // coexiste com o scroll
+//     .onUpdate((e) => {
+//       if (!atTop.value && e.translationY > 0) return // só age quando no topo
+//       translateY.value = Math.max(0, e.translationY)
+//     })
+//     .onEnd((e) => {
+//       const SCREEN_H = Dimensions.get('window').height
+//       const shouldClose = translateY.value > SCREEN_H * 0.38
+//                        || e.velocityY > 800 // flick rápido também fecha
+//       if (shouldClose) {
+//         translateY.value = withTiming(SCREEN_H, { duration: 280 }, () => {
+//           runOnJS(router.back)()
+//         })
+//       } else {
+//         translateY.value = withSpring(0, { damping: 20, stiffness: 200 })
+//       }
+//     })
+//
+// PASSO 3 — Animar a tela durante o drag
+// const screenStyle = useAnimatedStyle(() => {
+//   const progress = translateY.value / Dimensions.get('window').height
+//   return {
+//     transform: [
+//       { translateY: translateY.value },
+//       { scale: interpolate(progress, [0, 1], [1, 0.92]) },
+//     ],
+//     borderRadius: interpolate(progress, [0, 0.05], [0, 16]),
+//     opacity: interpolate(progress, [0, 0.8], [1, 0.6]),
+//   }
+// })
+//
+// Envolver o <View style={styles.root}> atual com:
+//   <GestureDetector gesture={panGesture}>
+//     <Animated.View style={[styles.root, screenStyle]}>
+//       ...conteúdo atual...
+//     </Animated.View>
+//   </GestureDetector>
+//
+// PASSO 4 — Configurar o Stack no _layout.tsx para permitir fundo transparente
+// Nas rotas de detalhe (movie, tv, season, episode, collection, person, etc.),
+// adicionar ao <Stack.Screen>:
+//   presentation="transparentModal"
+//   animation="slide_from_bottom"
+//   gestureEnabled={false}  // desativa o gesto nativo; o nosso substitui
+//
+// Isso faz com que a tela anterior fique visível atrás enquanto a atual desce,
+// exatamente como o Spotify mostra o mini-player surgindo por baixo.
+//
+// PASSO 5 — Android: ajuste de overScrollMode
+// No Animated.ScrollView, adicionar:
+//   overScrollMode="never"   // remove o glow de overscroll do Android
+// O pan gesture no Android pode precisar de ajuste em activeOffsetY para evitar
+// conflito com o sistema de scroll nativo. Testar com scrollEventThrottle={1}.
+//
+// ARQUIVOS A MODIFICAR
+// - src/features/media/components/ParallaxDetailLayout.tsx  (este arquivo)
+// - app/_layout.tsx  (presentation das rotas de detalhe)
+//
+// EDGE CASES A VALIDAR
+// - Flick rápido para baixo fecha mesmo sem passar do threshold de posição
+// - Ao fechar, a animação de saída (~280ms) deve parecer contínua com o drag
+// - Ao cancelar (spring back), deve parecer natural sem overshooting exagerado
+// - No iOS, desativar o swipe nativo do Stack (gestureEnabled: false) para não
+//   conflitar com o nosso gesto customizado
+// - Testar em dispositivos com notch/dynamic island — a borderRadius da tela
+//   ao descer cria o efeito visual de "card saindo da ilha"
+
 import { Dimensions, StyleSheet, View } from 'react-native';
 import Animated, {
   Extrapolation,
