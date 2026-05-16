@@ -87,6 +87,20 @@ When adding a new screen, follow the same shape. List-style screens (CompanyMovi
 - Reuse `ListHeader` for any "back button + eyebrow + title" header (media list, cast list, gallery, etc.) — don't create per-feature copies.
 - Reuse `MediaSummaryRow` / `MediaList` for any paginated list of movies/TV.
 
+#### Before creating a new component
+
+1. **Search first.** Check `src/shared/ui/` and the relevant `features/<feature>/components/` for an existing component that covers the same visual or behavioral need.
+2. **Adapt, don't duplicate.** If a similar component exists, extend it via props or minor refactoring instead of creating a parallel copy.
+3. **Create only when justified.** A new component is warranted only when the use case has meaningfully different behavior or structure that would make adapting the existing one a worse abstraction. In that case, create the new component following the architecture rules (shared vs. feature-internal placement, one-component-per-file, etc.).
+4. **Communicate the decision.** Whether you reuse, adapt, or create, state which choice you made and why before writing code.
+
+#### Styling — always use the theme tokens
+
+- All colors, spacing, radii, font sizes, and other design values must come from `src/shared/theme/` — never use raw literals (e.g. `'#fff'`, `16`, `8`) for visual properties.
+- The theme is the single source of truth for the visual language. If a design requirement cannot be satisfied with existing tokens, **stop and report the gap** before introducing a new hard-coded value. Propose the new token name and value so it can be added to `src/shared/theme/tokens.ts` (or the relevant token file) first, then reference it.
+- `StyleSheet.create` objects must reference theme values, not literals.
+- Inline styles are allowed only for truly dynamic values (e.g. `{ width: progress * 100 + '%' }`) — not for static design values.
+
 ### Image & video helpers
 
 `buildImageUrl(path, size)`, `youtubeThumbUrl(key)`, `youtubeWatchUrl(key)` from `@/src/data/api/client`. Always go through these instead of constructing URLs inline.
