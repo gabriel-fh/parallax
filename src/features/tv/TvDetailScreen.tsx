@@ -1,16 +1,15 @@
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 
-import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from '@/src/shared/ui';
 import { formatDate, routes, useIdParam } from '@/src/shared/lib';
 import {
   CastRail,
-  DetailHeader,
   FactsTable,
   GallerySection,
   LogoChipRail,
   OverviewBlock,
+  ParallaxDetailLayout,
   SimilarRail,
   VideoRail,
   WatchProvidersBlock,
@@ -30,26 +29,21 @@ export function TvDetailScreen() {
   const { data, cast, videos, galleryImages, externalLinks, runtime, contentRating } = vm;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: palette.bg }}
-      contentContainerStyle={{ paddingBottom: 140 }}
-      showsVerticalScrollIndicator={false}
+    <ParallaxDetailLayout
+      id={data.id}
+      kind="tv"
+      title={data.name}
+      originalTitle={data.original_name}
+      backdropPath={data.backdrop_path}
+      posterPath={data.poster_path}
+      tagline={data.tagline}
+      date={data.first_air_date}
+      rating={data.vote_average}
+      voteCount={data.vote_count}
+      runtime={`${data.number_of_episodes}`}
+      status={data.status}
+      contentPaddingBottom={140}
     >
-      <DetailHeader
-        id={data.id}
-        kind="tv"
-        title={data.name}
-        originalTitle={data.original_name}
-        backdropPath={data.backdrop_path}
-        posterPath={data.poster_path}
-        tagline={data.tagline}
-        date={data.first_air_date}
-        rating={data.vote_average}
-        voteCount={data.vote_count}
-        runtime={`${data.number_of_episodes}`}
-        status={data.status}
-      />
-
       <OverviewBlock overview={data.overview} genres={data.genres} />
 
       <View style={{ marginTop: 28 }}>
@@ -100,6 +94,6 @@ export function TvDetailScreen() {
       <SimilarRail title="Recomendadas" kind="tv" data={data.recommendations?.results ?? []} />
 
       <View style={{ height: 40 }} />
-    </ScrollView>
+    </ParallaxDetailLayout>
   );
 }

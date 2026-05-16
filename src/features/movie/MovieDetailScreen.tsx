@@ -1,13 +1,13 @@
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { FilmSagaSection } from "@/src/features/collection";
 import {
     CastRail,
-    DetailHeader,
     FactsTable,
     GallerySection,
     LogoChipRail,
     OverviewBlock,
+    ParallaxDetailLayout,
     ReviewsBlock,
     SimilarRail,
     VideoRail,
@@ -15,7 +15,6 @@ import {
 } from "@/src/features/media";
 import { formatCurrency, formatDate, formatRuntime, routes, useIdParam } from "@/src/shared/lib";
 import { router } from "expo-router";
-import { palette } from "@/src/shared/theme";
 import { ErrorState, ExternalLinksGroup, LoadingScreen } from "@/src/shared/ui";
 import { useMovieViewModel } from "./lib/useMovieViewModel";
 
@@ -28,26 +27,21 @@ export function MovieDetailScreen() {
   const { data, crew, videos, galleryImages, externalLinks } = vm;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: palette.bg }}
-      contentContainerStyle={{ paddingBottom: 140 }}
-      showsVerticalScrollIndicator={false}
+    <ParallaxDetailLayout
+      id={data.id}
+      kind="movie"
+      title={data.title}
+      originalTitle={data.original_title}
+      backdropPath={data.backdrop_path}
+      posterPath={data.poster_path}
+      tagline={data.tagline}
+      date={data.release_date}
+      rating={data.vote_average}
+      voteCount={data.vote_count}
+      runtime={formatRuntime(data.runtime)}
+      status={data.status}
+      contentPaddingBottom={140}
     >
-      <DetailHeader
-        id={data.id}
-        kind="movie"
-        title={data.title}
-        originalTitle={data.original_title}
-        backdropPath={data.backdrop_path}
-        posterPath={data.poster_path}
-        tagline={data.tagline}
-        date={data.release_date}
-        rating={data.vote_average}
-        voteCount={data.vote_count}
-        runtime={formatRuntime(data.runtime)}
-        status={data.status}
-      />
-
       <OverviewBlock overview={data.overview} genres={data.genres} />
 
       <CastRail kind="movie" id={data.id} cast={data.credits?.cast ?? []} />
@@ -98,6 +92,6 @@ export function MovieDetailScreen() {
       <ReviewsBlock reviews={data.reviews?.results} />
 
       <View style={{ height: 40 }} />
-    </ScrollView>
+    </ParallaxDetailLayout>
   );
 }

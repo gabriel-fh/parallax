@@ -1,10 +1,10 @@
-import { ScrollView } from 'react-native';
+import { Dimensions } from 'react-native';
 import { router } from 'expo-router';
 
-import { palette } from '@/src/shared/theme';
+import { buildImageUrl } from '@/src/data/api/client';
 import { ErrorState, LoadingScreen, NavBar } from '@/src/shared/ui';
-import { routes, useEpisodeParams } from '@/src/shared/lib';
-import { InlineOverview } from '@/src/features/media';
+import { getPlaceholder, routes, useEpisodeParams } from '@/src/shared/lib';
+import { InlineOverview, ParallaxDetailLayout } from '@/src/features/media';
 
 import { EpisodeHero } from './components/EpisodeHero';
 import { EpisodeStats } from './components/EpisodeStats';
@@ -12,6 +12,17 @@ import { EpisodeCrew } from './components/EpisodeCrew';
 import { GuestStars } from './components/GuestStars';
 import { useEpisodeViewModel } from './lib/useEpisodeViewModel';
 import { formatEpisodeNavLabel } from './lib/useEpisodeNavigation';
+
+const { width: WIDTH } = Dimensions.get('window');
+const HERO_HEIGHT = Math.round(WIDTH * 0.95);
+
+const EPISODE_GRADIENT: [string, string, string, string] = [
+  'rgba(10,10,11,0.55)',
+  'rgba(10,10,11,0.1)',
+  'rgba(10,10,11,0.8)',
+  'rgba(10,10,11,1)',
+];
+const EPISODE_LOCATIONS: [number, number, number, number] = [0, 0.35, 0.85, 1];
 
 export function EpisodeScreen() {
   const { tvId, seasonNumber, episodeNumber } = useEpisodeParams();
@@ -22,20 +33,29 @@ export function EpisodeScreen() {
 
   const { tv, season, episode, guests, nav } = vm;
 
+  const still = buildImageUrl(episode.still_path ?? tv?.backdrop_path, 'w780');
+  const crumb = `${tv?.name ?? ''}  ·  ${season?.name ?? `Temporada ${seasonNumber}`}`;
+  const placeholders = getPlaceholder('episode', `${tvId}-${seasonNumber}-${episodeNumber}`);
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: palette.bg }}
-      contentContainerStyle={{ paddingBottom: 60 }}
-      showsVerticalScrollIndicator={false}
+    <ParallaxDetailLayout
+      imageUrl={still}
+      placeholders={placeholders}
+      fallbackIcon="tv"
+      gradient={EPISODE_GRADIENT}
+      gradientLocations={EPISODE_LOCATIONS}
+      heroHeight={HERO_HEIGHT}
+      title={`${episode.name || `Episódio ${episodeNumber}`}  —  T${String(seasonNumber).padStart(2, '0')} · Ep. ${String(episodeNumber).padStart(2, '0')}`}
+      crumb={crumb}
+      heroContent={
+        <EpisodeHero
+          episode={episode}
+          seasonNum={seasonNumber}
+          episodeNum={episodeNumber}
+        />
+      }
+      contentPaddingBottom={60}
     >
-      <EpisodeHero
-        tvId={tvId}
-        tv={tv}
-        season={season}
-        episode={episode}
-        seasonNum={seasonNumber}
-        episodeNum={episodeNumber}
-      />
       <InlineOverview text={episode.overview} />
       <EpisodeStats episode={episode} />
       <EpisodeCrew crew={episode.crew} />
@@ -64,6 +84,6 @@ export function EpisodeScreen() {
             router.replace(routes.episode(tvId, nav.next.season, nav.next.episode)),
         }}
       />
-    </ScrollView>
+    </ParallaxDetailLayout>
   );
 }

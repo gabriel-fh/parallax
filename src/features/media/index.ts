@@ -21,6 +21,8 @@ export { SimilarRail } from './components/SimilarRail';
 export { ReviewsBlock } from './components/ReviewsBlock';
 export { ReviewCard } from './components/ReviewCard';
 export { DetailHeader } from './components/DetailHeader';
+export { ParallaxDetailLayout } from './components/ParallaxDetailLayout';
+export type { ParallaxDetailLayoutProps } from './components/ParallaxDetailLayout';
 export { SeasonSelector } from './components/SeasonSelector';
 export { GallerySection } from './components/GallerySection';
 export { MediaList } from './components/MediaList';

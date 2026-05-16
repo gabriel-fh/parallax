@@ -1,16 +1,19 @@
-import { ScrollView } from 'react-native';
+import { Dimensions } from 'react-native';
 import { router } from 'expo-router';
 
-import { palette } from '@/src/shared/theme';
+import { buildImageUrl } from '@/src/data/api/client';
 import { ErrorState, LoadingScreen, NavBar } from '@/src/shared/ui';
-import { routes, useSeasonParams } from '@/src/shared/lib';
-import { InlineOverview } from '@/src/features/media';
+import { getPlaceholder, routes, useSeasonParams } from '@/src/shared/lib';
+import { InlineOverview, ParallaxDetailLayout } from '@/src/features/media';
 
 import { SeasonHero } from './components/SeasonHero';
 import { SeasonStats } from './components/SeasonStats';
 import { SeasonCast } from './components/SeasonCast';
 import { EpisodeList } from './components/EpisodeList';
 import { useSeasonViewModel } from './lib/useSeasonViewModel';
+
+const { width: WIDTH } = Dimensions.get('window');
+const HERO_HEIGHT = Math.round(WIDTH * 1.1);
 
 export function SeasonScreen() {
   const { tvId, seasonNumber } = useSeasonParams();
@@ -21,13 +24,22 @@ export function SeasonScreen() {
 
   const { tv, season, cast, aggregates, nav } = vm;
 
+  const heroImg = buildImageUrl(
+    season.poster_path ?? tv?.backdrop_path ?? tv?.poster_path,
+    'w780',
+  );
+  const placeholders = getPlaceholder('season', `${tvId}-${season.season_number}`);
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: palette.bg }}
-      contentContainerStyle={{ paddingBottom: 60 }}
-      showsVerticalScrollIndicator={false}
+    <ParallaxDetailLayout
+      imageUrl={heroImg}
+      placeholders={placeholders}
+      heroHeight={HERO_HEIGHT}
+      title={season.name}
+      crumb={tv?.name}
+      heroContent={<SeasonHero season={season} averageRating={aggregates.averageRating} />}
+      contentPaddingBottom={60}
     >
-      <SeasonHero tvId={tvId} tv={tv} season={season} averageRating={aggregates.averageRating} />
       <InlineOverview text={season.overview} />
       <SeasonStats season={season} />
       <SeasonCast tvId={tvId} seasonNumber={seasonNumber} cast={cast} />
@@ -47,6 +59,6 @@ export function SeasonScreen() {
           }}
         />
       ) : null}
-    </ScrollView>
+    </ParallaxDetailLayout>
   );
 }

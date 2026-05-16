@@ -48,5 +48,5 @@ export const formatCurrency = (value?: number | null) => {
 
 export const padTwo = (n: number) => String(n).padStart(2, '0');
 
-export const seasonLabel = (n: number) => `S${padTwo(n)}`;
-export const episodeLabel = (s: number, e: number) => `S${padTwo(s)}E${padTwo(e)}`;
+export const seasonLabel = (n: number) => `T${padTwo(n)}`;
+export const episodeLabel = (s: number, e: number) => `T${padTwo(s)}E${padTwo(e)}`;
