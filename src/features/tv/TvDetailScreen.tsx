@@ -56,11 +56,11 @@ export function TvDetailScreen() {
 
       <SeasonsSection tvId={tvId} seasons={data.seasons} />
 
-      <VideoRail title="Trailers" videos={videos.trailers} showCount />
+      <VideoRail title="Trailers" videos={videos.trailers} showCount mediaKind="tv" mediaId={data.id} />
 
       <GallerySection kind="tv" id={data.id} allImages={galleryImages} />
 
-      <VideoRail title="Mais vídeos" videos={videos.clips} />
+      <VideoRail title="Mais vídeos" videos={videos.clips} mediaKind="tv" mediaId={data.id} />
 
       <FactsTable
         title="Detalhes"

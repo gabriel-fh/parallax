@@ -1,20 +1,26 @@
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { palette, radii } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
-import { youtubeThumbUrl, youtubeWatchUrl } from '@/src/data/api/client';
+import { youtubeThumbUrl } from '@/src/data/api/client';
+import { routes } from '@/src/shared/lib/routes';
 import type { Video } from '@/src/data/api/types';
 
 interface Props {
   video: Video;
   width?: number;
+  mediaKind: 'movie' | 'tv';
+  mediaId: number;
 }
 
-export function VideoCard({ video, width = 240 }: Props) {
+export function VideoCard({ video, width = 240, mediaKind, mediaId }: Props) {
   const height = Math.round((width * 9) / 16);
   const open = () => {
-    if (video.site === 'YouTube') Linking.openURL(youtubeWatchUrl(video.key)).catch(() => {});
+    if (video.site === 'YouTube') {
+      router.push(routes.video(mediaKind, mediaId, video.key));
+    }
   };
   return (
     <Pressable onPress={open} style={[styles.wrapper, { width }]}>

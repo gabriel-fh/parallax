@@ -40,3 +40,12 @@ export function useKindIdParams<K extends string>(): { kind: K; id: number } {
   const { kind, id } = useLocalSearchParams<{ kind: K; id: string }>();
   return { kind, id: Number(id) };
 }
+
+export function useVideoParams(): { mediaKind: 'movie' | 'tv'; mediaId: number; key: string } {
+  const { mediaKind, mediaId, key } = useLocalSearchParams<{
+    mediaKind: string;
+    mediaId: string;
+    key: string;
+  }>();
+  return { mediaKind: mediaKind as 'movie' | 'tv', mediaId: Number(mediaId), key };
+}

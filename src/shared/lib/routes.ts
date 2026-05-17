@@ -60,6 +60,10 @@ export const routes = {
   // Person filmography
   personMovies: (id: number | string): Href => `/person/${id}/movies` as Href,
   personTv: (id: number | string): Href => `/person/${id}/tv` as Href,
+
+  // Video player
+  video: (mediaKind: MediaKind, mediaId: number | string, key: string): Href =>
+    `/video/${mediaKind}/${mediaId}?key=${key}` as Href,
 } as const;
 
 export type AppRoutes = typeof routes;

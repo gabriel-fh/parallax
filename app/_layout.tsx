@@ -78,6 +78,10 @@ export default function RootLayout() {
             <Stack.Screen name="company/[id]/tv" />
             <Stack.Screen name="person/[id]/movies" />
             <Stack.Screen name="person/[id]/tv" />
+            <Stack.Screen
+              name="video/[mediaKind]/[mediaId]"
+              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
+            />
           </Stack>
           <StatusBar style="light" />
         </ThemeProvider>

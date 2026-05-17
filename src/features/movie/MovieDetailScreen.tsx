@@ -48,11 +48,11 @@ export function MovieDetailScreen() {
 
       {data.belongs_to_collection ? <FilmSagaSection collection={data.belongs_to_collection} /> : null}
 
-      <VideoRail title="Trailers" videos={videos.trailers} showCount />
+      <VideoRail title="Trailers" videos={videos.trailers} showCount mediaKind="movie" mediaId={data.id} />
 
       <GallerySection kind="movie" id={data.id} allImages={galleryImages} />
 
-      <VideoRail title="Mais vídeos" videos={videos.clips} />
+      <VideoRail title="Mais vídeos" videos={videos.clips} mediaKind="movie" mediaId={data.id} />
 
       <FactsTable
         title="Equipe"
