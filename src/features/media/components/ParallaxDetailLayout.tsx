@@ -165,6 +165,7 @@ export interface ParallaxDetailLayoutProps {
   heroContent?: React.ReactNode;
   gradient?: [string, string, string, string];
   gradientLocations?: [number, number, number, number];
+  stickyBlur?: number;
 
   contentPaddingBottom?: number;
 }
@@ -191,6 +192,7 @@ export function ParallaxDetailLayout({
   heroContent,
   gradient = DEFAULT_GRADIENT,
   gradientLocations = DEFAULT_LOCATIONS,
+  stickyBlur,
   contentPaddingBottom = 140,
 }: ParallaxDetailLayoutProps) {
   const insets = useSafeAreaInsets();
@@ -266,6 +268,7 @@ export function ParallaxDetailLayout({
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               cachePolicy="memory-disk"
+              blurRadius={stickyBlur}
             />
           ) : null}
           <LinearGradient

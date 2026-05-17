@@ -1,15 +1,27 @@
-import { ScrollView, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { router } from 'expo-router';
 
+import { buildImageUrl } from '@/src/data/api/client';
 import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen, Section } from '@/src/shared/ui';
-import { FactsTable, GallerySection, PosterRail } from '@/src/features/media';
-import { formatDate, routes, useIdParam } from '@/src/shared/lib';
+import { FactsTable, GallerySection, ParallaxDetailLayout, PosterRail } from '@/src/features/media';
+import { formatDate, getPlaceholder, routes, useIdParam } from '@/src/shared/lib';
 import type { MovieSummary, TvSummary } from '@/src/data/api/types';
 
 import { PersonHero } from './components/PersonHero';
 import { PersonBiography } from './components/PersonBiography';
 import { usePersonViewModel } from './lib/usePersonViewModel';
+
+const { width: WIDTH } = Dimensions.get('window');
+const HERO_HEIGHT = Math.round(WIDTH / 0.82);
+
+const PERSON_GRADIENT: [string, string, string, string] = [
+  'rgba(10,10,11,0.45)',
+  'rgba(10,10,11,0)',
+  'rgba(10,10,11,0.92)',
+  palette.bg,
+];
+const PERSON_LOCATIONS: [number, number, number, number] = [0, 0.38, 0.88, 1];
 
 export function PersonScreen() {
   const vm = usePersonViewModel(useIdParam());
@@ -19,19 +31,24 @@ export function PersonScreen() {
 
   const { data, movies, shows, age, externalLinks } = vm;
 
-  return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: palette.bg }}
-      contentContainerStyle={{ paddingBottom: 140 }}
-      showsVerticalScrollIndicator={false}
-    >
-      <PersonHero
-        id={data.id}
-        name={data.name}
-        knownForDepartment={data.known_for_department}
-        profilePath={data.profile_path}
-      />
+  const photo = buildImageUrl(data.profile_path, 'w780');
+  const placeholders = getPlaceholder('person', data.id);
 
+  return (
+    <ParallaxDetailLayout
+      imageUrl={photo}
+      placeholders={placeholders}
+      fallbackIcon="user"
+      gradient={PERSON_GRADIENT}
+      gradientLocations={PERSON_LOCATIONS}
+      heroHeight={HERO_HEIGHT}
+      stickyBlur={28}
+      title={data.name}
+      heroContent={
+        <PersonHero name={data.name} knownForDepartment={data.known_for_department} />
+      }
+      contentPaddingBottom={140}
+    >
       <PersonBiography text={data.biography} />
 
       <FactsTable
@@ -74,6 +91,6 @@ export function PersonScreen() {
       <ExternalLinksGroup links={externalLinks} />
 
       <View style={{ height: 40 }} />
-    </ScrollView>
+    </ParallaxDetailLayout>
   );
 }
