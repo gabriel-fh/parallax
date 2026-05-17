@@ -36,8 +36,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    marginTop: 32,
-    marginBottom: 14,
+    marginTop: 25,
   },
   options: { flexDirection: 'row', gap: 6 },
 });

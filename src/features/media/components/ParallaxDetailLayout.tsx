@@ -261,7 +261,7 @@ export function ParallaxDetailLayout({
         style={[styles.stickyHeader, { height: STICKY_H, paddingTop: insets.top }]}
         pointerEvents="box-none"
       >
-        <Animated.View style={[StyleSheet.absoluteFill, stickyBgStyle]} pointerEvents="none">
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: palette.bg }, stickyBgStyle]} pointerEvents="none">
           {bg ? (
             <Image
               source={{ uri: bg }}
