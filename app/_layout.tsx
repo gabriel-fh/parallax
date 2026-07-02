@@ -96,6 +96,15 @@ export default function RootLayout() {
               name="auth"
               options={{ animation: 'slide_from_bottom', presentation: 'card' }}
             />
+            <Stack.Screen
+              name="profile-backdrop"
+              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
+            />
+            <Stack.Screen name="services" />
+            <Stack.Screen
+              name="wrapped"
+              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
+            />
           </Stack>
           <ToastHost />
           </BottomSheetModalProvider>

@@ -8,7 +8,6 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { fonts, palette, radii, spacing } from '@/src/shared/theme';
 import { Text, type AppBottomSheetRef } from '@/src/shared/ui';
 import { useLibraryActions } from '@/src/stores/useLibraryActions';
-import { toast } from '@/src/stores/toast';
 import type { MediaSnapshot } from '@/src/stores/library';
 import type { MediaKind } from '@/src/data/api/types';
 
@@ -40,28 +39,11 @@ export function MediaActionsRow({ id, kind, snapshot }: Props) {
   const lib = useLibraryActions(id, kind, snapshot);
   const ratingSheet = useRef<AppBottomSheetRef>(null);
 
-  const onWatchlistPress = () => {
-    const adding = !lib.watchlist;
-    lib.toggleWatchlist();
-    toast(adding ? 'Adicionado a quero ver' : 'Removido de quero ver', 'bookmark');
-  };
-
   const onWatchedPress = () => {
     const adding = !lib.watched;
     lib.toggleWatched();
-    if (adding) {
-      toast('Marcado como assistido', 'check-circle');
-      // já convida para dar a nota
-      ratingSheet.current?.present();
-    } else {
-      toast('Desmarcado de assistidos', 'check-circle');
-    }
-  };
-
-  const onFavoritePress = () => {
-    const adding = !lib.favorite;
-    lib.toggleFavorite();
-    toast(adding ? 'Adicionado aos favoritos' : 'Removido dos favoritos', 'heart');
+    // ao marcar como assistido, já convida para dar a nota
+    if (adding) ratingSheet.current?.present();
   };
 
   const cells: ActionCellProps[] = [
@@ -69,7 +51,7 @@ export function MediaActionsRow({ id, kind, snapshot }: Props) {
       icon: 'bookmark',
       label: 'Quero ver',
       active: lib.watchlist,
-      onPress: cellPress(onWatchlistPress),
+      onPress: cellPress(lib.toggleWatchlist),
     },
     {
       icon: 'check-circle',
@@ -81,7 +63,7 @@ export function MediaActionsRow({ id, kind, snapshot }: Props) {
       icon: 'heart',
       label: 'Favorito',
       active: lib.favorite,
-      onPress: cellPress(onFavoritePress),
+      onPress: cellPress(lib.toggleFavorite),
     },
   ];
 

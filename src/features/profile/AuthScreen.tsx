@@ -3,16 +3,16 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { hasAppApi } from '@/src/data/api/client';
 import { fonts, palette, radii, spacing } from '@/src/shared/theme';
-import { BackButton, Pill, Text } from '@/src/shared/ui';
+import { Pill, StickyHeader, Text } from '@/src/shared/ui';
 
 import { useAuthViewModel } from './lib/useAuthViewModel';
 
@@ -20,20 +20,24 @@ export function AuthScreen() {
   const insets = useSafeAreaInsets();
   const vm = useAuthViewModel();
 
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: palette.bg }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView
+      <StickyHeader scrollY={scrollY} back title="Sua conta" />
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: 60 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-          <BackButton variant="solid" />
-        </View>
-
-        <View style={styles.content}>
+        <View style={[styles.content, { paddingTop: insets.top + 52 + spacing.row }]}>
           <Text variant="overline">SUA CONTA</Text>
           <Text variant="h1" style={{ marginTop: 8 }}>
             {vm.mode === 'signin' ? 'Bem-vindo de volta' : 'Criar conta'}
@@ -115,19 +119,14 @@ export function AuthScreen() {
             )}
           </Pressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: spacing.screen,
-    paddingBottom: spacing.row,
-  },
   content: {
     paddingHorizontal: spacing.screen,
-    marginTop: spacing.block,
   },
   modeRow: {
     flexDirection: 'row',

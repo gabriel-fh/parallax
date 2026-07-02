@@ -23,13 +23,15 @@ interface Props {
   name: string;
   avatarUri: string | null;
   backdropUrl: string | null;
+  /** Elemento fixo à direita (ex.: engrenagem de editar perfil). */
+  right?: React.ReactNode;
 }
 
 /**
  * Header fixo do perfil — surge no scroll com o backdrop do usuário de
  * fundo e a identidade (foto + nome), como na tela de filme.
  */
-export function ProfileStickyBar({ scrollY, name, avatarUri, backdropUrl }: Props) {
+export function ProfileStickyBar({ scrollY, name, avatarUri, backdropUrl, right }: Props) {
   const insets = useSafeAreaInsets();
 
   const bgStyle = useAnimatedStyle(() => ({
@@ -58,9 +60,12 @@ export function ProfileStickyBar({ scrollY, name, avatarUri, backdropUrl }: Prop
   return (
     <View
       style={[styles.bar, { height: STICKY_CONTENT_H + insets.top, paddingTop: insets.top }]}
-      pointerEvents="none"
+      pointerEvents="box-none"
     >
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: palette.bg }, bgStyle]}>
+      <Animated.View
+        style={[StyleSheet.absoluteFill, { backgroundColor: palette.bg }, bgStyle]}
+        pointerEvents="none"
+      >
         {backdropUrl ? (
           <Image
             source={{ uri: backdropUrl }}
@@ -76,12 +81,15 @@ export function ProfileStickyBar({ scrollY, name, avatarUri, backdropUrl }: Prop
         <View style={styles.border} />
       </Animated.View>
 
-      <Animated.View style={[styles.identity, identityStyle]}>
-        <ProfileAvatar uri={avatarUri} name={name} size={28} />
-        <Text numberOfLines={1} style={styles.name}>
-          {name}
-        </Text>
-      </Animated.View>
+      <View style={styles.row} pointerEvents="box-none">
+        <Animated.View style={[styles.identity, identityStyle]} pointerEvents="none">
+          <ProfileAvatar uri={avatarUri} name={name} size={28} />
+          <Text numberOfLines={1} style={styles.name}>
+            {name}
+          </Text>
+        </Animated.View>
+        {right}
+      </View>
     </View>
   );
 }
@@ -102,12 +110,18 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     backgroundColor: palette.borderStrong,
   },
+  row: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+  },
   identity: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
   },
   name: {
     flex: 1,

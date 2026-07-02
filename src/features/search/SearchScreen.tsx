@@ -14,6 +14,7 @@ import { SearchBar } from './components/SearchBar';
 import { SearchHeader } from './components/SearchHeader';
 import { SearchResults } from './components/SearchResults';
 import { SearchDiscover } from './components/SearchDiscover';
+import { RecentSearches } from './components/RecentSearches';
 import { useSearch } from './lib/useSearch';
 
 export function SearchScreen() {
@@ -86,6 +87,7 @@ export function SearchScreen() {
         >
           <SearchHeader />
           <SearchBar value={query} onChange={setQuery} />
+          <RecentSearches onSelect={setQuery} />
           <SearchDiscover />
         </Animated.ScrollView>
       )}

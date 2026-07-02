@@ -121,7 +121,6 @@ import { BackButton, Crumb, IconButton, MetaDot, RatingBadge, Stat, Text } from 
 import { buildImageUrl } from '@/src/data/api/client';
 import { formatYear, getPlaceholder, resolveHeroImage } from '@/src/shared/lib';
 import { useLibraryActions } from '@/src/stores/useLibraryActions';
-import { toast } from '@/src/stores/toast';
 import type { MediaSnapshot } from '@/src/stores/library';
 import type { MediaKind } from '@/src/data/api/types';
 
@@ -308,13 +307,7 @@ export function ParallaxDetailLayout({
               icon="bookmark"
               iconSize={16}
               active={lib.watchlist}
-              onPress={() => {
-                toast(
-                  lib.watchlist ? 'Removido de quero ver' : 'Adicionado a quero ver',
-                  'bookmark',
-                );
-                lib.toggleWatchlist();
-              }}
+              onPress={lib.toggleWatchlist}
               accessibilityLabel={lib.watchlist ? 'Remover de quero ver' : 'Quero ver'}
             />
           ) : null}

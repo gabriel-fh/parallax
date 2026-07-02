@@ -30,6 +30,11 @@ export const routes = {
   // Conta (login/cadastro)
   auth: '/auth' as Href,
 
+  // Perfil — capa, serviços e retrospectiva
+  profileBackdrop: '/profile-backdrop' as Href,
+  services: '/services' as Href,
+  wrapped: '/wrapped' as Href,
+
   // Detail
   movie: (id: number | string): Href => `/movie/${id}` as Href,
   tv: (id: number | string): Href => `/tv/${id}` as Href,

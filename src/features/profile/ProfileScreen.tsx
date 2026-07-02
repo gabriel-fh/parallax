@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -10,11 +11,12 @@ import Animated, {
 import { buildImageUrl } from '@/src/data/api/client';
 import { routes } from '@/src/shared/lib';
 import { palette, radii, spacing } from '@/src/shared/theme';
-import { StatBar, Text } from '@/src/shared/ui';
+import { IconButton, StatBar, Text, type AppBottomSheetRef } from '@/src/shared/ui';
 
 import { ProfileHero } from './components/ProfileHero';
 import { ProfileStickyBar } from './components/ProfileStickyBar';
 import { ProfileAvatar } from './components/ProfileAvatar';
+import { EditProfileSheet } from './components/EditProfileSheet';
 import { WrappedBanner } from './components/WrappedBanner';
 import { TopGenresCard } from './components/TopGenresCard';
 import { RecentWatchedRail } from './components/RecentWatchedRail';
@@ -25,6 +27,7 @@ const AVATAR_OVERLAP = 44;
 
 export function ProfileScreen() {
   const vm = useProfileViewModel();
+  const editSheet = useRef<AppBottomSheetRef>(null);
 
   const scrollY = useSharedValue(0);
   const scrollHandler = useAnimatedScrollHandler((e) => {
@@ -40,6 +43,15 @@ export function ProfileScreen() {
         name={vm.displayName}
         avatarUri={vm.avatarUri}
         backdropUrl={backdropUrl}
+        right={
+          <IconButton
+            icon="settings"
+            iconSize={16}
+            variant="translucent"
+            onPress={() => editSheet.current?.present()}
+            accessibilityLabel="Editar perfil"
+          />
+        }
       />
 
       <Animated.ScrollView
@@ -48,12 +60,7 @@ export function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: 140 }}
         showsVerticalScrollIndicator={false}
       >
-        <ProfileHero
-          scrollY={scrollY}
-          backdropUrl={backdropUrl}
-          backdropCredit={vm.backdrop ? `Capa · ${vm.backdrop.title}` : undefined}
-          onChangeCover={() => router.push(routes.profileBackdrop)}
-        />
+        <ProfileHero scrollY={scrollY} backdropUrl={backdropUrl} />
 
         {/* Identidade sobreposta ao hero */}
         <Animated.View
@@ -136,6 +143,8 @@ export function ProfileScreen() {
           </View>
         </View>
       </Animated.ScrollView>
+
+      <EditProfileSheet ref={editSheet} onChangeAvatar={vm.changeAvatar} />
     </View>
   );
 }

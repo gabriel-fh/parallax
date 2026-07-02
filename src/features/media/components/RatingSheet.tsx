@@ -1,7 +1,6 @@
 import { forwardRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
 import { fonts, palette, radii, spacing } from '@/src/shared/theme';
 import { AppBottomSheet, Text, type AppBottomSheetRef } from '@/src/shared/ui';
@@ -75,25 +74,19 @@ export const RatingSheet = forwardRef<AppBottomSheetRef, Props>(
 
         <View style={styles.scoreRow}>
           {rating !== undefined ? (
-            <Animated.View
-              key={rating}
-              entering={ZoomIn.springify().damping(14).stiffness(260)}
-              style={styles.scoreBox}
-            >
+            <View style={styles.scoreBox}>
               <Text style={styles.score}>{(rating / 2).toFixed(1).replace('.0', '')}</Text>
               <Text variant="mono" style={{ marginBottom: 6 }}>
                 / 5
               </Text>
-            </Animated.View>
+            </View>
           ) : (
             <Text variant="bodyMuted">Toque nas estrelas para avaliar</Text>
           )}
           {rating !== undefined ? (
-            <Animated.View key={`label-${LABELS[rating]}`} entering={FadeIn.duration(220)}>
-              <Text variant="caption" style={{ color: palette.star }}>
-                {LABELS[rating]}
-              </Text>
-            </Animated.View>
+            <Text variant="caption" style={{ color: palette.star }}>
+              {LABELS[rating]}
+            </Text>
           ) : null}
         </View>
 

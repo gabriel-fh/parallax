@@ -1,4 +1,4 @@
-﻿import { ErrorState, LoadingScreen } from '@/src/shared/ui';
+import { ErrorState, LoadingScreen } from '@/src/shared/ui';
 import { useKindIdParams } from '@/src/shared/lib';
 import { CastListView } from '../CastListView';
 import { useMediaCastList } from '../lib/useMediaCastList';

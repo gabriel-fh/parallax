@@ -15,6 +15,9 @@ export function SearchHeader({ title = 'Buscar' }: Props) {
       style={[styles.header, { paddingTop: insets.top + 14 }]}
     >
       <Text variant="h1">{title}</Text>
+      <Text variant="small" style={{ marginTop: 4 }}>
+        Filmes, séries, pessoas e coleções
+      </Text>
     </Animated.View>
   );
 }

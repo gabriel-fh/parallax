@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useInfiniteSearchMulti } from '@/src/data/queries';
+import { useRecentSearches } from '@/src/stores/recentSearches';
 import type { TrendingItem } from '@/src/data/api/types';
 import { useDebouncedValue } from '@/src/shared/lib';
 
@@ -32,6 +33,13 @@ export function useSearch() {
 
   const result = useInfiniteSearchMulti(debounced, allowCarryover);
   const isSearching = debounced.trim().length >= MIN_QUERY_LENGTH;
+
+  // Guarda o termo nas buscas recentes quando ele retorna resultados
+  const addRecent = useRecentSearches((s) => s.add);
+  const hasResults = (result.data?.pages[0]?.results.length ?? 0) > 0;
+  useEffect(() => {
+    if (isSearching && hasResults) addRecent(debounced);
+  }, [isSearching, hasResults, debounced, addRecent]);
 
   const items = useMemo<TrendingItem[]>(() => {
     const all = result.data?.pages.flatMap((p) => p.results) ?? [];

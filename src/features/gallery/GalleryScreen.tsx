@@ -1,4 +1,4 @@
-﻿import { View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/src/shared/theme';
