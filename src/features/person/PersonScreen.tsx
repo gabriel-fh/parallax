@@ -26,7 +26,7 @@ const PERSON_LOCATIONS: [number, number, number, number] = [0, 0.38, 0.88, 1];
 export function PersonScreen() {
   const vm = usePersonViewModel(useIdParam());
 
-  if (vm.loading) return <LoadingScreen />;
+  if (vm.loading) return <LoadingScreen variant="hero" />;
   if (vm.error || !vm.data) return <ErrorState />;
 
   const { data, movies, shows, age, externalLinks } = vm;

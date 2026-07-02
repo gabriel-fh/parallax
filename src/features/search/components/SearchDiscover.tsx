@@ -7,6 +7,7 @@ import {
   useTrendingTv,
   useTvGenres,
 } from '@/src/data/queries';
+import { AdvancedSearchCard } from './AdvancedSearchCard';
 
 export function SearchDiscover() {
   const movieGenres = useMovieGenres();
@@ -16,15 +17,19 @@ export function SearchDiscover() {
 
   return (
     <>
+      <AdvancedSearchCard />
+
       <GenreChipsSection
         title="Gêneros · Filmes"
         genres={movieGenres.data?.genres}
+        kind="movie"
         max={movieGenres.data?.genres?.length}
         variant="outline"
       />
       <GenreChipsSection
         title="Gêneros · Séries"
         genres={tvGenres.data?.genres}
+        kind="tv"
         max={tvGenres.data?.genres?.length}
         variant="outline"
       />

@@ -1,33 +1,48 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { appStorage } from '@/src/shared/lib/storage';
 import type { MediaKind } from '@/src/data/api/types';
 
 export type MediaKindFilter = MediaKind | 'all';
 
-export interface Bookmark {
-  id: number;
-  kind: MediaKind;
-  addedAt: number;
-}
-
 interface PreferencesState {
   mediaKind: MediaKindFilter;
   setMediaKind: (kind: MediaKindFilter) => void;
-  bookmarks: Bookmark[];
-  toggleBookmark: (id: number, kind: MediaKind) => void;
-  hasBookmark: (id: number, kind: MediaKind) => boolean;
+
+  /** Região usada em watch providers / "onde assistir". */
+  watchRegion: string;
+  setWatchRegion: (region: string) => void;
+
+  /** IDs (TMDB) dos serviços de streaming que o usuário assina. */
+  myProviderIds: number[];
+  toggleProvider: (id: number) => void;
+  hasProvider: (id: number) => boolean;
 }
 
-export const usePreferences = create<PreferencesState>((set, get) => ({
-  mediaKind: 'all',
-  setMediaKind: (mediaKind) => set({ mediaKind }),
-  bookmarks: [],
-  toggleBookmark: (id, kind) => {
-    const exists = get().bookmarks.find((b) => b.id === id && b.kind === kind);
-    if (exists) {
-      set({ bookmarks: get().bookmarks.filter((b) => !(b.id === id && b.kind === kind)) });
-    } else {
-      set({ bookmarks: [...get().bookmarks, { id, kind, addedAt: Date.now() }] });
-    }
-  },
-  hasBookmark: (id, kind) => !!get().bookmarks.find((b) => b.id === id && b.kind === kind),
-}));
+export const usePreferences = create<PreferencesState>()(
+  persist(
+    (set, get) => ({
+      mediaKind: 'all',
+      setMediaKind: (mediaKind) => set({ mediaKind }),
+
+      watchRegion: 'BR',
+      setWatchRegion: (watchRegion) => set({ watchRegion }),
+
+      myProviderIds: [],
+      toggleProvider: (id) => {
+        const current = get().myProviderIds;
+        set({
+          myProviderIds: current.includes(id)
+            ? current.filter((p) => p !== id)
+            : [...current, id],
+        });
+      },
+      hasProvider: (id) => get().myProviderIds.includes(id),
+    }),
+    {
+      name: 'parallax:preferences',
+      version: 1,
+      storage: createJSONStorage(() => appStorage),
+    },
+  ),
+);

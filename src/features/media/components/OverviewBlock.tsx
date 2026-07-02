@@ -1,16 +1,29 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { router } from 'expo-router';
 import { fonts, palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
+import { routes } from '@/src/shared/lib';
+import { useDiscoverFilters } from '@/src/stores/discoverFilters';
 import { InlineOverview } from './InlineOverview';
-import type { Genre } from '@/src/data/api/types';
+import type { Genre, MediaKind } from '@/src/data/api/types';
 
 interface Props {
   overview: string;
   genres?: Genre[];
+  /** Habilita navegar para a descoberta filtrada ao tocar num gênero. */
+  kind?: MediaKind;
 }
 
-export function OverviewBlock({ overview, genres }: Props) {
+export function OverviewBlock({ overview, genres, kind }: Props) {
+  const presetGenre = useDiscoverFilters((s) => s.presetGenre);
+
+  const openGenre = (genreId: number) => {
+    if (!kind) return;
+    presetGenre(kind, genreId);
+    router.push(routes.discover);
+  };
+
   return (
     <View>
       {genres && genres.length > 0 ? (
@@ -24,9 +37,16 @@ export function OverviewBlock({ overview, genres }: Props) {
               <Animated.View
                 key={g.id}
                 entering={FadeInDown.delay(100 + i * 55).duration(340)}
-                style={styles.chip}
               >
-                <Text style={styles.chipText}>{g.name}</Text>
+                <Pressable
+                  onPress={kind ? () => openGenre(g.id) : undefined}
+                  disabled={!kind}
+                  accessibilityRole={kind ? 'button' : undefined}
+                  accessibilityLabel={kind ? `Explorar gênero ${g.name}` : undefined}
+                  style={({ pressed }) => [styles.chip, pressed && { opacity: 0.6 }]}
+                >
+                  <Text style={styles.chipText}>{g.name}</Text>
+                </Pressable>
               </Animated.View>
             ))}
           </ScrollView>

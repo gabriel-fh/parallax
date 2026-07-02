@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+﻿import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/src/shared/theme';
@@ -13,7 +13,7 @@ export function GalleryScreen() {
   const { kind, id } = useKindIdParams<GalleryKind>();
   const vm = useGalleryViewModel(kind, id);
 
-  if (vm.loading) return <LoadingScreen />;
+  if (vm.loading) return <LoadingScreen variant="list" />;
   if (vm.error) return <ErrorState />;
 
   return (

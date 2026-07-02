@@ -19,9 +19,12 @@ import type { MovieSummary } from '@/src/data/api/types';
 interface Props {
   index: number;
   movie: MovieSummary;
+  /** Progresso "já assisti" — omitir esconde o check. */
+  watched?: boolean;
+  onToggleWatched?: (movie: MovieSummary) => void;
 }
 
-export function CollectionChapter({ index, movie }: Props) {
+export function CollectionChapter({ index, movie, watched, onToggleWatched }: Props) {
   const poster = buildImageUrl(movie.poster_path, 'w300');
 
   const backdropSmall = buildImageUrl(movie.backdrop_path, 'w300');
@@ -101,6 +104,19 @@ export function CollectionChapter({ index, movie }: Props) {
           </Text>
         ) : null}
       </View>
+
+      {onToggleWatched ? (
+        <Pressable
+          onPress={() => onToggleWatched(movie)}
+          hitSlop={10}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: watched }}
+          accessibilityLabel={watched ? 'Marcar como não assistido' : 'Marcar como assistido'}
+          style={[styles.check, watched && styles.checkActive]}
+        >
+          <Feather name="check" size={14} color={watched ? palette.bg : palette.textMuted} />
+        </Pressable>
+      ) : null}
     </Pressable>
   );
 }
@@ -139,4 +155,18 @@ const styles = StyleSheet.create({
   posterFallback: { backgroundColor: palette.cardRaised, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, paddingTop: 2 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  check: {
+    width: 28,
+    height: 28,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: palette.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
+  checkActive: {
+    backgroundColor: palette.text,
+    borderColor: palette.text,
+  },
 });

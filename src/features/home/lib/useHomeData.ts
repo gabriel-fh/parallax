@@ -9,6 +9,7 @@ import {
   type TrendingWindow,
 } from '@/src/data/queries';
 import { usePreferences, type MediaKindFilter } from '@/src/stores/preferences';
+import { useHistory, type HistoryEntry } from '@/src/stores/history';
 import type { Genre, MovieSummary, PersonSummary, TrendingItem, TvSummary } from '@/src/data/api/types';
 
 const HERO_LIMIT = 6;
@@ -37,10 +38,12 @@ export interface HomeViewModel {
     loading: boolean;
   };
   rails: HomeRail[];
+  recentlyViewed: HistoryEntry[];
 }
 
 export function useHomeData(): HomeViewModel {
   const mediaKind = usePreferences((s) => s.mediaKind);
+  const recentlyViewed = useHistory((s) => s.entries);
   const [trendingWindow, setTrendingWindow] = useState<TrendingWindow>('week');
 
   const trending = useTrendingAll(trendingWindow);
@@ -136,5 +139,6 @@ export function useHomeData(): HomeViewModel {
       loading: people.isLoading,
     },
     rails,
+    recentlyViewed,
   };
 }

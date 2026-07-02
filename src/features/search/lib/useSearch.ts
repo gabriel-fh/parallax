@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useInfiniteSearchMulti } from '@/src/data/queries';
 import type { TrendingItem } from '@/src/data/api/types';
-import { useDebouncedValue } from './useDebounced';
+import { useDebouncedValue } from '@/src/shared/lib';
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 350;

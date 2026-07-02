@@ -120,8 +120,12 @@ import { fonts, palette, radii } from '@/src/shared/theme';
 import { BackButton, Crumb, IconButton, MetaDot, RatingBadge, Stat, Text } from '@/src/shared/ui';
 import { buildImageUrl } from '@/src/data/api/client';
 import { formatYear, getPlaceholder, resolveHeroImage } from '@/src/shared/lib';
-import { useBookmark } from '@/src/stores/useBookmark';
+import { useLibraryActions } from '@/src/stores/useLibraryActions';
+import { toast } from '@/src/stores/toast';
+import type { MediaSnapshot } from '@/src/stores/library';
 import type { MediaKind } from '@/src/data/api/types';
+
+import { MediaActionsRow } from './MediaActionsRow';
 
 const { width: WIDTH } = Dimensions.get('window');
 const DEFAULT_BACKDROP_HEIGHT = Math.round(WIDTH * 0.62);
@@ -155,6 +159,9 @@ export interface ParallaxDetailLayoutProps {
   voteCount?: number;
   runtime?: string;
   status?: string;
+  /** Dados extras gravados no snapshot da biblioteca (para stats offline). */
+  genreIds?: number[];
+  runtimeMinutes?: number;
 
   // Hero mode — provide these for season/episode/collection layout
   imageUrl?: string | null;
@@ -184,6 +191,8 @@ export function ParallaxDetailLayout({
   voteCount,
   runtime,
   status,
+  genreIds,
+  runtimeMinutes,
   imageUrl,
   placeholders,
   fallbackIcon = 'film',
@@ -209,7 +218,16 @@ export function ParallaxDetailLayout({
   const cachedFromCard = isPosterMode ? getPlaceholder(kind!, id!) : (placeholders ?? []);
   const posterImage = isPosterMode ? resolveHeroImage(kind!, id!, poster!) : null;
 
-  const [bookmarked, toggleBookmark] = useBookmark(id ?? 0, kind ?? 'movie');
+  const snapshot: MediaSnapshot = {
+    title,
+    posterPath: posterPath ?? null,
+    backdropPath: backdropPath ?? null,
+    date,
+    voteAverage: rating,
+    genreIds,
+    runtimeMinutes,
+  };
+  const lib = useLibraryActions(id ?? 0, kind ?? 'movie', snapshot);
 
   const FADE_START = HERO_H * 0.5;
   const FADE_END = HERO_H * 0.84;
@@ -289,9 +307,15 @@ export function ParallaxDetailLayout({
             <IconButton
               icon="bookmark"
               iconSize={16}
-              active={bookmarked}
-              onPress={toggleBookmark}
-              accessibilityLabel={bookmarked ? 'Remover dos salvos' : 'Salvar'}
+              active={lib.watchlist}
+              onPress={() => {
+                toast(
+                  lib.watchlist ? 'Removido de quero ver' : 'Adicionado a quero ver',
+                  'bookmark',
+                );
+                lib.toggleWatchlist();
+              }}
+              accessibilityLabel={lib.watchlist ? 'Remover de quero ver' : 'Quero ver'}
             />
           ) : null}
         </View>
@@ -426,7 +450,7 @@ export function ParallaxDetailLayout({
           <View style={styles.lower}>
             {tagline ? (
               <Text italic style={styles.tagline}>
-                "{tagline}"
+                “{tagline}”
               </Text>
             ) : null}
             {voteCount || status ? (
@@ -442,6 +466,11 @@ export function ParallaxDetailLayout({
               </View>
             ) : null}
           </View>
+        ) : null}
+
+        {/* Ações de biblioteca: quero ver / assistido+nota / favorito */}
+        {isPosterMode ? (
+          <MediaActionsRow id={id!} kind={kind!} snapshot={snapshot} />
         ) : null}
 
         {children}

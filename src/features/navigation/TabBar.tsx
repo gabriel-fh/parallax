@@ -6,12 +6,13 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 
-export type TabVariant = 'home' | 'search' | 'collection';
+export type TabVariant = 'home' | 'search' | 'collection' | 'profile';
 
 const ICONS: Record<TabVariant, keyof typeof Feather.glyphMap> = {
   home: 'home',
   search: 'search',
   collection: 'bookmark',
+  profile: 'user',
 };
 
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {

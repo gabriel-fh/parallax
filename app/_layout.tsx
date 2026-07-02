@@ -5,13 +5,20 @@ import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, DarkTheme } from '@react-navigation/native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import * as SplashScreen from 'expo-splash-screen';
 import 'react-native-reanimated';
 
 import { queryClient } from '@/src/data/queryClient';
+import { bootstrapAuth, bootstrapLibrarySync } from '@/src/stores/auth';
 import { fonts, palette, useAppFonts } from '@/src/shared/theme';
+import { ToastHost } from '@/src/shared/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Liga o token da conta ao appClient e a sincronização da biblioteca (uma vez)
+bootstrapAuth();
+bootstrapLibrarySync();
 
 const navTheme = {
   ...DarkTheme,
@@ -51,6 +58,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.bg }}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={navTheme}>
+          <BottomSheetModalProvider>
           <Stack
             screenOptions={{
               headerShown: false,
@@ -82,7 +90,15 @@ export default function RootLayout() {
               name="video/[mediaKind]/[mediaId]"
               options={{ animation: 'slide_from_bottom', presentation: 'card' }}
             />
+            <Stack.Screen name="discover" />
+            <Stack.Screen name="watch-now" />
+            <Stack.Screen
+              name="auth"
+              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
+            />
           </Stack>
+          <ToastHost />
+          </BottomSheetModalProvider>
           <StatusBar style="light" />
         </ThemeProvider>
       </QueryClientProvider>

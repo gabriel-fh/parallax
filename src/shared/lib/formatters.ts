@@ -46,6 +46,21 @@ export const formatCurrency = (value?: number | null) => {
   }).format(value);
 };
 
+export const formatRelativeTime = (timestamp: number) => {
+  const minutes = Math.floor((Date.now() - timestamp) / 60_000);
+  if (minutes < 1) return 'agora';
+  if (minutes < 60) return `há ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `há ${hours} h`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'ontem';
+  if (days < 30) return `há ${days} dias`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `há ${months} ${months === 1 ? 'mês' : 'meses'}`;
+  const years = Math.floor(months / 12);
+  return `há ${years} ${years === 1 ? 'ano' : 'anos'}`;
+};
+
 export const padTwo = (n: number) => String(n).padStart(2, '0');
 
 export const seasonLabel = (n: number) => `T${padTwo(n)}`;

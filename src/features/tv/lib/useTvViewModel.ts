@@ -3,6 +3,8 @@ import { useTvDetail } from '@/src/data/queries';
 import { interleaveGalleryImages } from '@/src/features/gallery/lib/interleave';
 import { useMediaVideos, type MediaVideos } from '@/src/features/media/lib/useMediaVideos';
 import { buildTvExternalLinks } from '@/src/features/movie/lib/externalLinks';
+import { snapshotFromTv } from '@/src/stores/library';
+import { useRecordHistory } from '@/src/stores/useRecordHistory';
 import type { ExternalLinkData } from '@/src/shared/ui';
 import type { CastMember, Credits, ImageItem, TvDetail } from '@/src/data/api/types';
 
@@ -46,6 +48,9 @@ export function useTvViewModel(id: number): TvViewModel {
     const minutes = data?.episode_run_time?.[0];
     return minutes ? `${minutes}m` : undefined;
   }, [data?.episode_run_time]);
+
+  // Histórico "vistos recentemente"
+  useRecordHistory(id, 'tv', data ? snapshotFromTv(data) : undefined);
 
   const contentRating = useMemo(() => {
     const results = data?.content_ratings?.results;

@@ -251,6 +251,25 @@ export interface WatchProviders {
   >;
 }
 
+export interface ReleaseDatesResult {
+  iso_3166_1: string;
+  release_dates: {
+    certification: string;
+    release_date: string;
+    type: number;
+  }[];
+}
+
+/** Resposta de `watch/providers/movie|tv` — serviços disponíveis numa região. */
+export interface ProviderListResponse {
+  results: ProviderItem[];
+}
+
+/** Resposta de `movie|tv/{id}/watch/providers`. */
+export interface ItemWatchProviders extends WatchProviders {
+  id: number;
+}
+
 export interface BelongsToCollection {
   id: number;
   name: string;
@@ -299,6 +318,7 @@ export interface MovieDetail {
   external_ids?: ExternalIds;
   keywords?: { keywords: Keyword[] };
   reviews?: PagedResponse<Review>;
+  release_dates?: { results: ReleaseDatesResult[] };
   'watch/providers'?: WatchProviders;
 }
 

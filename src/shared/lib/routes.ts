@@ -19,6 +19,16 @@ export const routes = {
   home: '/(tabs)' as Href,
   explore: '/(tabs)/explore' as Href,
   library: '/(tabs)/library' as Href,
+  profile: '/(tabs)/profile' as Href,
+
+  // Descoberta com filtros avançados
+  discover: '/discover' as Href,
+
+  // Watchlist × serviços de streaming do usuário
+  watchNow: '/watch-now' as Href,
+
+  // Conta (login/cadastro)
+  auth: '/auth' as Href,
 
   // Detail
   movie: (id: number | string): Href => `/movie/${id}` as Href,

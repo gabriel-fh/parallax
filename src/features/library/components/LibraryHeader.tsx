@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Text } from '@/src/shared/ui';
+import { spacing } from '@/src/shared/theme';
 
 export function LibraryHeader() {
   const insets = useSafeAreaInsets();
@@ -10,7 +11,7 @@ export function LibraryHeader() {
       entering={FadeIn.duration(400)}
       style={[styles.wrap, { paddingTop: insets.top + 14 }]}
     >
-      <Text variant="h1">Salvos</Text>
+      <Text variant="h1">Biblioteca</Text>
       <Text variant="small" style={{ marginTop: 4 }}>
         Sua coleção pessoal
       </Text>
@@ -19,5 +20,5 @@ export function LibraryHeader() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 20 },
+  wrap: { paddingHorizontal: spacing.screen },
 });

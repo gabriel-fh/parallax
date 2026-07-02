@@ -7,7 +7,7 @@ export function EpisodeCastScreen() {
   const { tvId, seasonNumber, episodeNumber } = useEpisodeParams();
   const vm = useEpisodeCastList(tvId, seasonNumber, episodeNumber);
 
-  if (vm.loading) return <LoadingScreen />;
+  if (vm.loading) return <LoadingScreen variant="list" />;
   if (vm.error) return <ErrorState />;
 
   const monogram = episodeLabel(seasonNumber, episodeNumber);

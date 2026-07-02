@@ -24,7 +24,7 @@ export function MovieDetailScreen() {
   if (vm.loading) return <LoadingScreen />;
   if (vm.error || !vm.data) return <ErrorState />;
 
-  const { data, crew, videos, galleryImages, externalLinks } = vm;
+  const { data, crew, videos, galleryImages, externalLinks, certification } = vm;
 
   return (
     <ParallaxDetailLayout
@@ -40,9 +40,11 @@ export function MovieDetailScreen() {
       voteCount={data.vote_count}
       runtime={formatRuntime(data.runtime)}
       status={data.status}
+      genreIds={data.genres.map((g) => g.id)}
+      runtimeMinutes={data.runtime ?? undefined}
       contentPaddingBottom={140}
     >
-      <OverviewBlock overview={data.overview} genres={data.genres} />
+      <OverviewBlock overview={data.overview} genres={data.genres} kind="movie" />
 
       <CastRail kind="movie" id={data.id} cast={data.credits?.cast ?? []} />
 
@@ -71,6 +73,7 @@ export function MovieDetailScreen() {
           { label: "Orçamento", value: formatCurrency(data.budget) },
           { label: "Bilheteria", value: formatCurrency(data.revenue) },
           { label: "Idioma original", value: data.original_language?.toUpperCase() },
+          { label: "Classificação", value: certification },
           { label: "Países", value: data.production_countries.map((c) => c.name).join(", ") },
         ]}
       />

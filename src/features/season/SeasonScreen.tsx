@@ -19,7 +19,7 @@ export function SeasonScreen() {
   const { tvId, seasonNumber } = useSeasonParams();
   const vm = useSeasonViewModel(tvId, seasonNumber);
 
-  if (vm.loading) return <LoadingScreen />;
+  if (vm.loading) return <LoadingScreen variant="hero" />;
   if (vm.error || !vm.season) return <ErrorState />;
 
   const { tv, season, cast, aggregates, nav } = vm;

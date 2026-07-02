@@ -17,10 +17,10 @@ export function CollectionScreen() {
   const id = useIdParam();
   const vm = useCollectionViewModel(id);
 
-  if (vm.loading) return <LoadingScreen />;
+  if (vm.loading) return <LoadingScreen variant="hero" />;
   if (vm.error || !vm.data) return <ErrorState />;
 
-  const { data, chronological, aggregates } = vm;
+  const { data, chronological, aggregates, progress } = vm;
   const bg = buildImageUrl(data.backdrop_path ?? data.poster_path, 'w780');
   const cachedFromCard = getPlaceholder('collection', id);
 
@@ -96,6 +96,19 @@ export function CollectionScreen() {
 
       <StatGrid items={stats} />
 
+      {/* Progresso "já assisti" da coleção */}
+      <View style={styles.progressBlock}>
+        <View style={styles.progressLabelRow}>
+          <Text variant="overline">SEU PROGRESSO</Text>
+          <Text variant="mono" style={{ color: palette.text }}>
+            {progress.watchedCount}/{aggregates.count}
+          </Text>
+        </View>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${progress.ratio * 100}%` }]} />
+        </View>
+      </View>
+
       <View style={styles.chronologyHeader}>
         <Text variant="overline">Detalhes de Cada Filme</Text>
         <Text
@@ -114,7 +127,13 @@ export function CollectionScreen() {
 
       <View>
         {chronological.map((movie, idx) => (
-          <CollectionChapter key={movie.id} index={idx + 1} movie={movie} />
+          <CollectionChapter
+            key={movie.id}
+            index={idx + 1}
+            movie={movie}
+            watched={progress.isWatched(movie.id)}
+            onToggleWatched={progress.toggleWatched}
+          />
         ))}
       </View>
     </ParallaxDetailLayout>
@@ -141,5 +160,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 44,
     marginBottom: 8,
+  },
+  progressBlock: {
+    marginHorizontal: 20,
+    marginTop: 28,
+  },
+  progressLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  progressTrack: {
+    height: 6,
+    borderRadius: 999,
+    backgroundColor: palette.card,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 999,
+    backgroundColor: palette.text,
   },
 });

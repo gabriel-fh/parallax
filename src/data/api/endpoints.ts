@@ -8,11 +8,13 @@ import type {
     EpisodeDetail,
     Genre,
     Images,
+    ItemWatchProviders,
     MovieDetail,
     MovieSummary,
     PagedResponse,
     PersonDetail,
     PersonSummary,
+    ProviderListResponse,
     SeasonDetail,
     TrendingItem,
     TvDetail,
@@ -27,7 +29,7 @@ const movies = {
     tmdbClient.get<MovieDetail>(`movie/${id}`, {
       params: {
         append_to_response:
-          "credits,videos,images,similar,recommendations,external_ids,keywords,reviews,watch/providers",
+          "credits,videos,images,similar,recommendations,external_ids,keywords,reviews,release_dates,watch/providers",
         include_image_language: "pt,en,null",
       },
     }),
@@ -37,6 +39,8 @@ const movies = {
     tmdbClient.get<Images>(`movie/${id}/images`, {
       params: { include_image_language: "pt,en,null" },
     }),
+  watchProviders: (id: number) =>
+    tmdbClient.get<ItemWatchProviders>(`movie/${id}/watch/providers`),
 };
 
 const tv = {
@@ -58,6 +62,8 @@ const tv = {
     tmdbClient.get<EpisodeDetail>(`tv/${id}/season/${seasonNumber}/episode/${episodeNumber}`, {
       params: { append_to_response: "credits,images,videos,external_ids" },
     }),
+  watchProviders: (id: number) =>
+    tmdbClient.get<ItemWatchProviders>(`tv/${id}/watch/providers`),
 };
 
 const person = {
@@ -106,6 +112,18 @@ const discover = {
     }),
 };
 
+/** Lista de serviços de streaming disponíveis por região (Netflix, Prime, …). */
+const providers = {
+  movie: (region: string) =>
+    tmdbClient.get<ProviderListResponse>("watch/providers/movie", {
+      params: { watch_region: region },
+    }),
+  tv: (region: string) =>
+    tmdbClient.get<ProviderListResponse>("watch/providers/tv", {
+      params: { watch_region: region },
+    }),
+};
+
 const genres = {
   movie: () => tmdbClient.get<{ genres: Genre[] }>("genre/movie/list"),
   tv: () => tmdbClient.get<{ genres: Genre[] }>("genre/tv/list"),
@@ -149,6 +167,7 @@ export const tmdb = {
   trending,
   search,
   discover,
+  providers,
   genres,
   collections,
   companies,

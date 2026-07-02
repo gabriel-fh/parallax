@@ -23,7 +23,7 @@ import { useCompanyViewModel } from './lib/useCompanyViewModel';
 export function CompanyScreen() {
   const vm = useCompanyViewModel(useIdParam());
 
-  if (vm.loading) return <LoadingScreen />;
+  if (vm.loading) return <LoadingScreen variant="hero" />;
   if (vm.error || !vm.data) return <ErrorState />;
 
   const { data, movies, tv, alternativeNames, logos, aggregates } = vm;

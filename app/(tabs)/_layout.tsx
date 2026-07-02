@@ -14,7 +14,11 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="library"
-        options={{ title: 'Salvos', tabBarItemVariant: 'collection' } as any}
+        options={{ title: 'Biblioteca', tabBarItemVariant: 'collection' } as any}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{ title: 'Perfil', tabBarItemVariant: 'profile' } as any}
       />
     </Tabs>
   );

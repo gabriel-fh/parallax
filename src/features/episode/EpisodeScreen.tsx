@@ -28,7 +28,7 @@ export function EpisodeScreen() {
   const { tvId, seasonNumber, episodeNumber } = useEpisodeParams();
   const vm = useEpisodeViewModel(tvId, seasonNumber, episodeNumber);
 
-  if (vm.loading) return <LoadingScreen />;
+  if (vm.loading) return <LoadingScreen variant="hero" />;
   if (vm.error || !vm.episode) return <ErrorState />;
 
   const { tv, season, episode, guests, nav } = vm;

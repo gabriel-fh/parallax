@@ -19,6 +19,7 @@ import { HomeTopBar } from './components/HomeTopBar';
 import { TrendingWindowToggle } from './components/TrendingWindowToggle';
 import { HomeHeroSlot } from './components/HomeHeroSlot';
 import { GenreChipsSection } from './components/GenreChipsSection';
+import { RecentlyViewedSection } from './components/RecentlyViewedSection';
 import { HomeRailSection } from './components/HomeRailSection';
 import { PopularPeopleSection } from './components/PopularPeopleSection';
 import { useHomeData } from './lib/useHomeData';
@@ -110,7 +111,9 @@ export function HomeScreen() {
         <TrendingWindowToggle value={vm.trendingWindow} onChange={vm.setTrendingWindow} />
         <HomeHeroSlot items={vm.trending.items} loading={vm.trending.loading} />
 
-        <GenreChipsSection genres={vm.genres} />
+        <RecentlyViewedSection entries={vm.recentlyViewed} />
+
+        <GenreChipsSection genres={vm.genres} kind={vm.mediaKind === 'tv' ? 'tv' : 'movie'} />
 
         {vm.rails.map((rail) => (
           <HomeRailSection key={rail.title} kind={vm.mediaKind} {...rail} />

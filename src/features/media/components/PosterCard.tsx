@@ -18,6 +18,8 @@ interface Props {
   year?: string;
   rating?: number;
   rank?: number;
+  /** Nota pessoal do usuário (1–10) — badge dourado no canto do poster. */
+  personalRating?: number;
   width?: number;
 }
 
@@ -32,6 +34,7 @@ export function PosterCard({
   year,
   rating,
   rank,
+  personalRating,
   width = 124,
 }: Props) {
   const height = Math.round(width * 1.5);
@@ -74,6 +77,13 @@ export function PosterCard({
           <View style={styles.rank}>
             <Text variant="mono" style={{ color: palette.text, fontSize: rankSize }}>
               {String(rank).padStart(2, '0')}
+            </Text>
+          </View>
+        ) : null}
+        {typeof personalRating === 'number' ? (
+          <View style={styles.personalRating}>
+            <Text variant="mono" style={{ color: palette.star, fontSize: rankSize }}>
+              ★ {personalRating}
             </Text>
           </View>
         ) : null}
@@ -123,6 +133,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     backgroundColor: 'rgba(10, 10, 11, 0.7)',
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: palette.borderStrong,
+  },
+  personalRating: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    backgroundColor: palette.scrim,
     borderRadius: radii.xs,
     borderWidth: 1,
     borderColor: palette.borderStrong,

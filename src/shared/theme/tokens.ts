@@ -10,6 +10,7 @@ export const palette = {
   textMuted: '#5E5E64',
   textFaint: '#3D3D43',
   star: '#FFD24A',
+  danger: '#F0665E',
   scrim: 'rgba(10, 10, 11, 0.7)',
   scrimSolid: 'rgba(19, 19, 22, 0.7)',
 } as const;

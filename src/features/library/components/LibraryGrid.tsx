@@ -1,47 +1,45 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { PosterCard } from '@/src/features/media';
-import type { Bookmark } from '@/src/stores/preferences';
-import type { MovieDetail, TvDetail } from '@/src/data/api/types';
-
-type Detail = MovieDetail | TvDetail;
+import { spacing } from '@/src/shared/theme';
+import type { LibraryListItem } from '../lib/useLibraryViewModel';
 
 interface Props {
-  items: { bookmark: Bookmark; data: Detail }[];
-  cardWidth?: number;
+  items: LibraryListItem[];
 }
 
-export function LibraryGrid({ items, cardWidth = 150 }: Props) {
+const { width: WIDTH } = Dimensions.get('window');
+/* PosterCard aplica marginRight interno de 14 — o card ocupa width + 14 */
+const POSTER_CARD_MARGIN = 14;
+const CARD_W = Math.floor((WIDTH - spacing.screen * 2) / 2) - POSTER_CARD_MARGIN;
+
+export function LibraryGrid({ items }: Props) {
   return (
     <Animated.View entering={FadeInDown.delay(80)} style={styles.grid}>
-      {items.map(({ bookmark, data }) => {
-        const isMovie = bookmark.kind === 'movie';
-        const m = isMovie ? (data as MovieDetail) : null;
-        const t = !isMovie ? (data as TvDetail) : null;
-        return (
-          <PosterCard
-            key={`${bookmark.kind}-${bookmark.id}`}
-            id={bookmark.id}
-            kind={bookmark.kind}
-            title={m ? m.title : t!.name}
-            posterPath={data.poster_path}
-            backdropPath={data.backdrop_path}
-            year={m ? m.release_date : t!.first_air_date}
-            rating={data.vote_average}
-            width={cardWidth}
-          />
-        );
-      })}
+      {items.map((item) => (
+        <PosterCard
+          key={`${item.kind}-${item.id}`}
+          id={item.id}
+          kind={item.kind}
+          title={item.snapshot.title}
+          posterPath={item.snapshot.posterPath}
+          backdropPath={item.snapshot.backdropPath}
+          year={item.snapshot.date}
+          rating={item.snapshot.voteAverage}
+          personalRating={item.rating}
+          width={CARD_W}
+        />
+      ))}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   grid: {
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.screen,
     paddingTop: 22,
     flexDirection: 'row',
     flexWrap: 'wrap',
+    rowGap: spacing.block,
   },
 });
-

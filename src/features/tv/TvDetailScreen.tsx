@@ -42,9 +42,15 @@ export function TvDetailScreen() {
       voteCount={data.vote_count}
       runtime={`${data.number_of_episodes}`}
       status={data.status}
+      genreIds={data.genres.map((g) => g.id)}
+      runtimeMinutes={
+        data.episode_run_time?.[0]
+          ? data.episode_run_time[0] * data.number_of_episodes
+          : undefined
+      }
       contentPaddingBottom={140}
     >
-      <OverviewBlock overview={data.overview} genres={data.genres} />
+      <OverviewBlock overview={data.overview} genres={data.genres} kind="tv" />
 
       <View style={{ marginTop: 28 }}>
         <TvQuickStats tv={data} runtime={runtime} />

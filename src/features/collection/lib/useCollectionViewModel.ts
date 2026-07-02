@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useCollection } from '@/src/data/queries';
+import { snapshotFromMovieSummary, useLibrary } from '@/src/stores/library';
 import type { CollectionDetail, MovieSummary } from '@/src/data/api/types';
 
 export interface CollectionAggregates {
@@ -9,12 +10,21 @@ export interface CollectionAggregates {
   totalVotes: number;
 }
 
+export interface CollectionProgress {
+  watchedCount: number;
+  /** 0–1, quanto da coleção já foi assistido. */
+  ratio: number;
+  isWatched: (movieId: number) => boolean;
+  toggleWatched: (movie: MovieSummary) => void;
+}
+
 export interface CollectionViewModel {
   loading: boolean;
   error: boolean;
   data?: CollectionDetail;
   chronological: MovieSummary[];
   aggregates: CollectionAggregates;
+  progress: CollectionProgress;
 }
 
 export function useCollectionViewModel(id: number): CollectionViewModel {
@@ -65,11 +75,37 @@ export function useCollectionViewModel(id: number): CollectionViewModel {
     };
   }, [chronological]);
 
+  const entries = useLibrary((s) => s.entries);
+  const toggleWatchedInLibrary = useLibrary((s) => s.toggleWatched);
+
+  const watchedIds = useMemo(
+    () => new Set(entries.filter((e) => e.kind === 'movie' && e.watched).map((e) => e.id)),
+    [entries],
+  );
+
+  const isWatched = useCallback((movieId: number) => watchedIds.has(movieId), [watchedIds]);
+
+  const toggleWatched = useCallback(
+    (movie: MovieSummary) =>
+      toggleWatchedInLibrary(movie.id, 'movie', snapshotFromMovieSummary(movie)),
+    [toggleWatchedInLibrary],
+  );
+
+  const watchedCount = chronological.filter((m) => watchedIds.has(m.id)).length;
+
+  const progress: CollectionProgress = {
+    watchedCount,
+    ratio: chronological.length > 0 ? watchedCount / chronological.length : 0,
+    isWatched,
+    toggleWatched,
+  };
+
   return {
     loading: query.isLoading,
     error: query.isError,
     data,
     chronological,
     aggregates,
+    progress,
   };
 }

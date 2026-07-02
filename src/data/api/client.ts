@@ -23,6 +23,13 @@ const IMAGE_BASE = (
 // EXPO_PUBLIC_APP_API_URL — define when your own backend is ready
 const APP_BASE = (process.env.EXPO_PUBLIC_APP_API_URL?.trim() || '').replace(/\/$/, '');
 
+/**
+ * `true` quando o backend próprio está configurado via EXPO_PUBLIC_APP_API_URL.
+ * A camada de serviços usa isto para escolher entre a implementação local
+ * (mock persistido) e a remota (appClient).
+ */
+export const hasAppApi = APP_BASE.length > 0;
+
 if (__DEV__) {
   const keyStatus = TMDB_KEY.length ? `${TMDB_KEY.length} chars` : 'MISSING ⚠';
   console.log(`[TMDB] base: ${TMDB_BASE} · key: ${keyStatus}`);

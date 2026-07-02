@@ -39,6 +39,12 @@ export const queryKeys = {
   discover: {
     movie: (params: object) => ['discover', 'movie', params] as const,
     tv: (params: object) => ['discover', 'tv', params] as const,
+    infinite: (kind: string, params: object) =>
+      ['discover', 'infinite', kind, params] as const,
+  },
+  providers: {
+    list: (kind: string, region: string) => ['providers', 'list', kind, region] as const,
+    item: (kind: string, id: number) => ['providers', 'item', kind, id] as const,
   },
   genres: {
     movie: () => ['genres', 'movie'] as const,
