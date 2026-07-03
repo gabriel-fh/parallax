@@ -3,14 +3,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 
 import { palette, spacing } from '@/src/shared/theme';
-import { PillGroup, StatBar, StickyHeader, Text, type PillOption } from '@/src/shared/ui';
+import { StickyHeader, Text } from '@/src/shared/ui';
 import { LibraryHeader } from './components/LibraryHeader';
 import { LibraryGrid } from './components/LibraryGrid';
 import { LibraryEmpty } from './components/LibraryEmpty';
+import { LibrarySegments, type SegmentOption } from './components/LibrarySegments';
 import { LibraryToolbar } from './components/LibraryToolbar';
 import { HistoryList } from './components/HistoryList';
 import { RouletteModal } from './components/RouletteModal';
-import { useLibraryViewModel, type LibrarySegment } from './lib/useLibraryViewModel';
+import { useLibraryViewModel } from './lib/useLibraryViewModel';
 
 export function LibraryScreen() {
   const vm = useLibraryViewModel();
@@ -21,7 +22,7 @@ export function LibraryScreen() {
     scrollY.value = e.contentOffset.y;
   });
 
-  const segments: PillOption<LibrarySegment>[] = [
+  const segments: SegmentOption[] = [
     { value: 'watchlist', label: 'Quero ver', count: vm.counts.watchlist },
     { value: 'watched', label: 'Assistidos', count: vm.counts.watched },
     { value: 'favorites', label: 'Favoritos', count: vm.counts.favorites },
@@ -38,19 +39,16 @@ export function LibraryScreen() {
         contentContainerStyle={{ paddingBottom: 140 }}
         showsVerticalScrollIndicator={false}
       >
-        <LibraryHeader />
+        <LibraryHeader totalCount={vm.totalCount} />
 
-        <PillGroup
-          options={segments}
-          value={vm.segment}
-          onChange={vm.setSegment}
-          style={{ marginTop: 18 }}
-        />
+        <View style={{ marginTop: spacing.block }}>
+          <LibrarySegments options={segments} value={vm.segment} onChange={vm.setSegment} />
+        </View>
 
-        {vm.items.length > 0 && vm.segment !== 'history' ? (
-          <View style={{ marginTop: 4 }}>
-            <StatBar items={vm.stats} withDividers />
-          </View>
+        {vm.metaLine ? (
+          <Text variant="monoSmall" style={styles.metaLine}>
+            {vm.metaLine}
+          </Text>
         ) : null}
 
         {vm.segment === 'watchlist' && vm.items.length > 0 ? (
@@ -91,9 +89,13 @@ export function LibraryScreen() {
 }
 
 const styles = StyleSheet.create({
+  metaLine: {
+    paddingHorizontal: spacing.screen,
+    marginTop: spacing.row,
+  },
   clearRow: {
     alignSelf: 'flex-end',
     paddingHorizontal: spacing.screen,
-    marginTop: 14,
+    marginTop: spacing.row,
   },
 });

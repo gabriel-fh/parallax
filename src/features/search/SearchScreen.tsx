@@ -3,27 +3,24 @@ import { useEffect } from 'react';
 import Animated, {
   Extrapolation,
   interpolate,
-  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { palette } from '@/src/shared/theme';
+import { motion, palette, spacing } from '@/src/shared/theme';
+import { Text } from '@/src/shared/ui';
 import { SearchBar } from './components/SearchBar';
-import { SearchHeader } from './components/SearchHeader';
 import { SearchResults } from './components/SearchResults';
 import { SearchDiscover } from './components/SearchDiscover';
 import { RecentSearches } from './components/RecentSearches';
 import { useSearch } from './lib/useSearch';
 
+/** Altura do bloco de título (h1 32 + margem 4 + subtítulo 16) que colapsa durante a busca. */
+const TITLE_H = 52;
+
 export function SearchScreen() {
   const insets = useSafeAreaInsets();
-
-  // Sticky header height: insets + searchbar marginTop(18) + height(46) + paddingBottom(20)
-  const STICKY_H = insets.top + 84;
-  const FADE_START = insets.top + 16;
-  const FADE_END = FADE_START + 56;
 
   const {
     query,
@@ -38,55 +35,48 @@ export function SearchScreen() {
     fetchMore,
   } = useSearch();
 
-  const scrollY = useSharedValue(0);
-  const forced = useSharedValue(0);
-
+  /* O TextInput vive fora de qualquer ramo condicional: trocar entre
+     descoberta e resultados nunca o desmonta — o teclado permanece aberto. */
+  const collapse = useSharedValue(0);
   useEffect(() => {
-    forced.value = withTiming(isSearching ? 1 : 0, { duration: 180 });
-  }, [isSearching]);
+    collapse.value = withTiming(isSearching ? 1 : 0, { duration: motion.swift });
+  }, [isSearching, collapse]);
 
-  const scrollHandler = useAnimatedScrollHandler((e) => {
-    scrollY.value = e.contentOffset.y;
-  });
-
-  const stickyStyle = useAnimatedStyle(() => {
-    const byScroll = interpolate(scrollY.value, [FADE_START, FADE_END], [0, 1], Extrapolation.CLAMP);
-    return { opacity: Math.max(byScroll, forced.value) };
-  });
+  const titleStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(collapse.value, [0, 0.6], [1, 0], Extrapolation.CLAMP),
+    height: interpolate(collapse.value, [0, 1], [TITLE_H, 0], Extrapolation.CLAMP),
+  }));
 
   return (
     <View style={styles.root}>
-      {/* ── STICKY HEADER ─────────────────────────────────────────── */}
-      <Animated.View
-        style={[styles.stickyHeader, { paddingTop: insets.top }, stickyStyle]}
-        pointerEvents="box-none"
-      >
+      <View style={[styles.header, { paddingTop: insets.top + spacing.row }]}>
+        <Animated.View style={[styles.titleBlock, titleStyle]}>
+          <Text variant="h1">Buscar</Text>
+          <Text variant="small" style={{ marginTop: 4 }}>
+            Filmes, séries, pessoas e coleções
+          </Text>
+        </Animated.View>
         <SearchBar value={query} onChange={setQuery} />
         <View style={styles.border} />
-      </Animated.View>
+      </View>
 
       {isSearching ? (
-        <View style={[styles.results, { paddingTop: STICKY_H }]}>
-          <SearchResults
-            loading={loading}
-            error={error}
-            data={items}
-            hasMore={hasMore}
-            isFetchingMore={isFetchingMore}
-            onEndReached={fetchMore}
-            resetKey={debouncedQuery}
-          />
-        </View>
+        <SearchResults
+          loading={loading}
+          error={error}
+          data={items}
+          hasMore={hasMore}
+          isFetchingMore={isFetchingMore}
+          onEndReached={fetchMore}
+          resetKey={debouncedQuery}
+        />
       ) : (
         <Animated.ScrollView
-          onScroll={scrollHandler}
-          scrollEventThrottle={16}
           contentContainerStyle={{ paddingBottom: 140 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
         >
-          <SearchHeader />
-          <SearchBar value={query} onChange={setQuery} />
           <RecentSearches onSelect={setQuery} />
           <SearchDiscover />
         </Animated.ScrollView>
@@ -97,18 +87,17 @@ export function SearchScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.bg },
-  stickyHeader: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 100,
+  header: {
     backgroundColor: palette.bg,
+    zIndex: 10,
+  },
+  titleBlock: {
+    paddingHorizontal: spacing.screen,
+    overflow: 'hidden',
   },
   border: {
-    marginTop: 8,
+    marginTop: spacing.row,
     height: StyleSheet.hairlineWidth,
-    backgroundColor: palette.borderStrong,
+    backgroundColor: palette.border,
   },
-  results: { flex: 1 },
 });

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { tmdb } from '@/src/data/api/endpoints';
 import { queryKeys } from '@/src/data/queryClient';
@@ -57,6 +57,9 @@ export function useBackdropPickerViewModel(): BackdropPickerViewModel {
     queryKey: queryKeys.search.multi(debounced, 1),
     queryFn: () => tmdb.search.multi(debounced),
     enabled: searching,
+    /* Mantém os resultados anteriores enquanto a próxima busca carrega —
+       evita o flash de skeleton (e a lista vazia) a cada letra digitada. */
+    placeholderData: keepPreviousData,
   });
 
   const currentPath = useProfile((s) => s.backdrop?.path ?? null);

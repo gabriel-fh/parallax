@@ -25,10 +25,17 @@ export function LibraryToolbar({ onRoulette, rouletteEnabled }: Props) {
           pressed && { opacity: 0.7 },
         ]}
       >
-        <Feather name="shuffle" size={15} color={palette.text} />
-        <Text variant="caption" style={{ color: palette.text }}>
-          Roleta
-        </Text>
+        <View style={styles.iconFrame}>
+          <Feather name="shuffle" size={14} color={palette.text} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="caption" style={{ color: palette.text }}>
+            Roleta
+          </Text>
+          <Text variant="monoSmall" numberOfLines={1} style={{ marginTop: 1 }}>
+            sorteia da lista
+          </Text>
+        </View>
       </Pressable>
 
       <Pressable
@@ -36,10 +43,17 @@ export function LibraryToolbar({ onRoulette, rouletteEnabled }: Props) {
         accessibilityRole="button"
         style={({ pressed }) => [styles.btn, pressed && { opacity: 0.7 }]}
       >
-        <Feather name="play-circle" size={15} color={palette.text} />
-        <Text variant="caption" style={{ color: palette.text }}>
-          Para assistir agora
-        </Text>
+        <View style={styles.iconFrame}>
+          <Feather name="play-circle" size={14} color={palette.text} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="caption" style={{ color: palette.text }}>
+            Assistir agora
+          </Text>
+          <Text variant="monoSmall" numberOfLines={1} style={{ marginTop: 1 }}>
+            nos seus streamings
+          </Text>
+        </View>
       </Pressable>
     </View>
   );
@@ -50,18 +64,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.gap,
     paddingHorizontal: spacing.screen,
-    marginTop: 18,
+    marginTop: spacing.row,
   },
   btn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.gap,
-    paddingVertical: 12,
+    gap: spacing.gap + 2,
+    paddingVertical: spacing.gap + 2,
+    paddingHorizontal: spacing.gap + 2,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: palette.border,
     backgroundColor: palette.card,
+  },
+  iconFrame: {
+    width: 32,
+    height: 32,
+    borderRadius: radii.sm,
+    backgroundColor: palette.cardRaised,
+    borderWidth: 1,
+    borderColor: palette.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

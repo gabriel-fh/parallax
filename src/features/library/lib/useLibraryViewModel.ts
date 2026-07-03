@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { useLibrary, type MediaSnapshot } from '@/src/stores/library';
 import { useHistory } from '@/src/stores/history';
 import type { MediaKind } from '@/src/data/api/types';
-import type { StatGridItem } from '@/src/shared/ui';
 
 export type LibrarySegment = 'watchlist' | 'watched' | 'favorites' | 'history';
 
@@ -22,7 +21,10 @@ export interface LibraryViewModel {
   setSegment: (segment: LibrarySegment) => void;
   items: LibraryListItem[];
   counts: Record<LibrarySegment, number>;
-  stats: StatGridItem[];
+  /** Total de títulos salvos (todas as marcações). */
+  totalCount: number;
+  /** Resumo contextual do segmento ativo (ex.: "8 filmes · 4 séries"). */
+  metaLine: string | null;
   /** Sorteia um item do segmento atual (roleta "não sei o que assistir"). */
   pickRandom: () => LibraryListItem | undefined;
   clearHistory: () => void;
@@ -90,9 +92,17 @@ export function useLibraryViewModel(): LibraryViewModel {
 
   const items = lists[segment];
 
-  const stats = useMemo<StatGridItem[]>(() => {
+  const metaLine = useMemo<string | null>(() => {
+    if (items.length === 0 || segment === 'history') return null;
+
     const movies = items.filter((i) => i.kind === 'movie').length;
     const shows = items.length - movies;
+    const kinds = [
+      movies > 0 ? `${movies} ${movies === 1 ? 'filme' : 'filmes'}` : null,
+      shows > 0 ? `${shows} ${shows === 1 ? 'série' : 'séries'}` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
 
     if (segment === 'watched') {
       const minutes = items.reduce((sum, i) => sum + (i.snapshot.runtimeMinutes ?? 0), 0);
@@ -100,19 +110,13 @@ export function useLibraryViewModel(): LibraryViewModel {
       const average =
         rated.length > 0
           ? (rated.reduce((sum, i) => sum + (i.rating ?? 0), 0) / rated.length).toFixed(1)
-          : '—';
-      return [
-        { label: 'Títulos', value: String(items.length) },
-        { label: 'Tempo de tela', value: hoursLabel(minutes) },
-        { label: 'Nota média', value: average },
-      ];
+          : null;
+      return [kinds, `${hoursLabel(minutes)} de tela`, average ? `nota média ${average}` : null]
+        .filter(Boolean)
+        .join(' · ');
     }
 
-    return [
-      { label: 'Total', value: String(items.length) },
-      { label: 'Filmes', value: String(movies) },
-      { label: 'Séries', value: String(shows) },
-    ];
+    return kinds;
   }, [items, segment]);
 
   const pickRandom = useCallback(() => {
@@ -120,5 +124,14 @@ export function useLibraryViewModel(): LibraryViewModel {
     return items[Math.floor(Math.random() * items.length)];
   }, [items]);
 
-  return { segment, setSegment, items, counts, stats, pickRandom, clearHistory };
+  return {
+    segment,
+    setSegment,
+    items,
+    counts,
+    totalCount: entries.length,
+    metaLine,
+    pickRandom,
+    clearHistory,
+  };
 }

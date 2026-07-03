@@ -19,14 +19,16 @@ import { ProfileAvatar } from './components/ProfileAvatar';
 import { ProfileStatsGrid } from './components/ProfileStatsGrid';
 import { EditProfileSheet } from './components/EditProfileSheet';
 import { WrappedBanner } from './components/WrappedBanner';
-import { TopGenresCard } from './components/TopGenresCard';
+import { TasteProfileCard } from './components/TasteProfileCard';
+import { RhythmCard } from './components/RhythmCard';
 import { RecentWatchedRail } from './components/RecentWatchedRail';
 import { WatchlistRail } from './components/WatchlistRail';
 import { TopRatedList } from './components/TopRatedList';
 import { ServicesSummaryRow } from './components/ServicesSummaryRow';
 import { useProfileViewModel } from './lib/useProfileViewModel';
 
-const AVATAR_OVERLAP = 44;
+const AVATAR_SIZE = 104;
+const AVATAR_OVERLAP = AVATAR_SIZE / 2;
 
 export function ProfileScreen() {
   const vm = useProfileViewModel();
@@ -73,7 +75,8 @@ export function ProfileScreen() {
           <ProfileAvatar
             uri={vm.avatarUri}
             name={vm.displayName}
-            size={88}
+            size={AVATAR_SIZE}
+            borderWidth={1}
             onPress={vm.changeAvatar}
           />
           <View style={styles.identityText}>
@@ -101,16 +104,23 @@ export function ProfileScreen() {
 
         <Animated.View entering={FadeInDown.delay(140).duration(420)} style={{ marginTop: spacing.block }}>
           <ProfileStatsGrid stats={vm.stats} />
-          {vm.hasWrappedData ? <WrappedBanner /> : null}
+          {vm.hasWrappedData ? (
+            <WrappedBanner
+              backdropPath={vm.wrappedBackdropPath}
+              watchedCount={vm.watchedCount}
+            />
+          ) : null}
         </Animated.View>
 
         <RecentWatchedRail entries={vm.recentWatched} />
 
+        <RhythmCard pace={vm.pace} />
+
+        <TasteProfileCard genres={vm.topGenres} split={vm.mediaSplit} />
+
         <WatchlistRail entries={vm.watchlist} />
 
         <TopRatedList entries={vm.topRated} />
-
-        <TopGenresCard genres={vm.topGenres} />
 
         <ServicesSummaryRow providers={vm.myProviders} />
       </Animated.ScrollView>

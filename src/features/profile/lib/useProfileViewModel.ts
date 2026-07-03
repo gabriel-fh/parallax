@@ -14,6 +14,17 @@ export interface TopGenre {
   count: number;
 }
 
+export interface MediaSplit {
+  movies: number;
+  tv: number;
+}
+
+export interface WatchPace {
+  monthCount: number;
+  monthHours: string;
+  prevMonthCount: number;
+}
+
 export interface ProfileStat {
   icon: 'check-circle' | 'clock' | 'heart' | 'bookmark';
   label: string;
@@ -30,6 +41,14 @@ export interface ProfileViewModel {
   signOut: () => void;
   stats: ProfileStat[];
   topGenres: TopGenre[];
+  /** Proporção filmes × séries entre assistidos e favoritos. */
+  mediaSplit: MediaSplit;
+  /** Atividade do mês atual vs. anterior — null sem dados. */
+  pace: WatchPace | null;
+  /** Backdrop do assistido mais recente — capa da Retrospectiva. */
+  wrappedBackdropPath: string | null;
+  /** Total de títulos assistidos. */
+  watchedCount: number;
   /** Últimos títulos marcados como assistidos. */
   recentWatched: LibraryEntry[];
   /** Próximos da lista "quero ver". */
@@ -49,7 +68,7 @@ const formatHours = (minutes: number) => {
   return `${hours.toFixed(hours >= 10 ? 0 : 1)}h`;
 };
 
-const TOP_GENRES = 4;
+const TOP_GENRES = 5;
 const RAIL_LIMIT = 12;
 const TOP_RATED = 3;
 
@@ -106,6 +125,39 @@ export function useProfileViewModel(): ProfileViewModel {
       .map(([id, count]) => ({ name: names.get(id)!, count }));
   }, [entries, movieGenres.data, tvGenres.data]);
 
+  const mediaSplit = useMemo<MediaSplit>(() => {
+    let movies = 0;
+    let tv = 0;
+    for (const entry of entries) {
+      if (!entry.watched && !entry.favorite) continue;
+      if (entry.kind === 'movie') movies += 1;
+      else tv += 1;
+    }
+    return { movies, tv };
+  }, [entries]);
+
+  const pace = useMemo<WatchPace | null>(() => {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+
+    let monthCount = 0;
+    let monthMinutes = 0;
+    let prevMonthCount = 0;
+    for (const entry of entries) {
+      if (!entry.watched || entry.watchedAt === undefined) continue;
+      if (entry.watchedAt >= monthStart) {
+        monthCount += 1;
+        monthMinutes += entry.snapshot.runtimeMinutes ?? 0;
+      } else if (entry.watchedAt >= prevMonthStart) {
+        prevMonthCount += 1;
+      }
+    }
+
+    if (monthCount === 0 && prevMonthCount === 0) return null;
+    return { monthCount, monthHours: formatHours(monthMinutes), prevMonthCount };
+  }, [entries]);
+
   const recentWatched = useMemo(
     () =>
       entries
@@ -152,6 +204,11 @@ export function useProfileViewModel(): ProfileViewModel {
     signOut,
     stats,
     topGenres,
+    mediaSplit,
+    pace,
+    wrappedBackdropPath:
+      recentWatched.find((e) => e.snapshot.backdropPath)?.snapshot.backdropPath ?? null,
+    watchedCount: entries.filter((e) => e.watched).length,
     recentWatched,
     watchlist,
     topRated,

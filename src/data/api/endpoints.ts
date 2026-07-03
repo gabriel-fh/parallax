@@ -39,8 +39,7 @@ const movies = {
     tmdbClient.get<Images>(`movie/${id}/images`, {
       params: { include_image_language: "pt,en,null" },
     }),
-  watchProviders: (id: number) =>
-    tmdbClient.get<ItemWatchProviders>(`movie/${id}/watch/providers`),
+  watchProviders: (id: number) => tmdbClient.get<ItemWatchProviders>(`movie/${id}/watch/providers`),
 };
 
 const tv = {
@@ -62,8 +61,7 @@ const tv = {
     tmdbClient.get<EpisodeDetail>(`tv/${id}/season/${seasonNumber}/episode/${episodeNumber}`, {
       params: { append_to_response: "credits,images,videos,external_ids" },
     }),
-  watchProviders: (id: number) =>
-    tmdbClient.get<ItemWatchProviders>(`tv/${id}/watch/providers`),
+  watchProviders: (id: number) => tmdbClient.get<ItemWatchProviders>(`tv/${id}/watch/providers`),
 };
 
 const person = {
