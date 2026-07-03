@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { Dimensions, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from "expo-router/react-navigation";
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import YoutubePlayer from 'react-native-youtube-iframe';

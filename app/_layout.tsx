@@ -1,18 +1,18 @@
-import { useEffect } from 'react';
-import { View } from 'react-native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { ThemeProvider, DarkTheme } from '@react-navigation/native';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import * as SplashScreen from 'expo-splash-screen';
-import 'react-native-reanimated';
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import { DarkTheme, ThemeProvider } from "expo-router/react-navigation";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import "react-native-reanimated";
 
-import { queryClient } from '@/src/data/queryClient';
-import { bootstrapAuth, bootstrapLibrarySync } from '@/src/stores/auth';
-import { fonts, palette, useAppFonts } from '@/src/shared/theme';
-import { ToastHost } from '@/src/shared/ui';
+import { queryClient } from "@/src/data/queryClient";
+import { fonts, palette, useAppFonts } from "@/src/shared/theme";
+import { ToastHost } from "@/src/shared/ui";
+import { bootstrapAuth, bootstrapLibrarySync } from "@/src/stores/auth";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -32,15 +32,15 @@ const navTheme = {
     notification: palette.text,
   },
   fonts: {
-    regular: { fontFamily: fonts.body, fontWeight: '400' as const },
-    medium: { fontFamily: fonts.bodyMedium, fontWeight: '500' as const },
-    bold: { fontFamily: fonts.bodyBold, fontWeight: '700' as const },
-    heavy: { fontFamily: fonts.display, fontWeight: '900' as const },
+    regular: { fontFamily: fonts.body, fontWeight: "400" as const },
+    medium: { fontFamily: fonts.bodyMedium, fontWeight: "500" as const },
+    bold: { fontFamily: fonts.bodyBold, fontWeight: "700" as const },
+    heavy: { fontFamily: fonts.display, fontWeight: "900" as const },
   },
 };
 
 export const unstable_settings = {
-  anchor: '(tabs)',
+  anchor: "(tabs)",
 };
 
 export default function RootLayout() {
@@ -59,54 +59,42 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={navTheme}>
           <BottomSheetModalProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: palette.bg },
-              animation: 'fade_from_bottom',
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="movie/[id]"
-              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
-            />
-            <Stack.Screen
-              name="tv/[id]"
-              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
-            />
-            <Stack.Screen name="person/[id]" />
-            <Stack.Screen name="season/[tvId]/[seasonNumber]" />
-            <Stack.Screen name="episode/[tvId]/[seasonNumber]/[episodeNumber]" />
-            <Stack.Screen name="cast/season/[tvId]/[seasonNumber]" />
-            <Stack.Screen name="cast/episode/[tvId]/[seasonNumber]/[episodeNumber]" />
-            <Stack.Screen name="collection/[id]" />
-            <Stack.Screen name="company/[id]" />
-            <Stack.Screen name="company/[id]/movies" />
-            <Stack.Screen name="company/[id]/tv" />
-            <Stack.Screen name="person/[id]/movies" />
-            <Stack.Screen name="person/[id]/tv" />
-            <Stack.Screen
-              name="video/[mediaKind]/[mediaId]"
-              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
-            />
-            <Stack.Screen name="discover" />
-            <Stack.Screen name="watch-now" />
-            <Stack.Screen
-              name="auth"
-              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
-            />
-            <Stack.Screen
-              name="profile-backdrop"
-              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
-            />
-            <Stack.Screen name="services" />
-            <Stack.Screen
-              name="wrapped"
-              options={{ animation: 'slide_from_bottom', presentation: 'card' }}
-            />
-          </Stack>
-          <ToastHost />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: palette.bg },
+                animation: "fade_from_bottom",
+              }}
+            >
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="movie/[id]" options={{ animation: "slide_from_bottom", presentation: "card" }} />
+              <Stack.Screen name="tv/[id]" options={{ animation: "slide_from_bottom", presentation: "card" }} />
+              <Stack.Screen name="person/[id]" />
+              <Stack.Screen name="season/[tvId]/[seasonNumber]" />
+              <Stack.Screen name="episode/[tvId]/[seasonNumber]/[episodeNumber]" />
+              <Stack.Screen name="cast/season/[tvId]/[seasonNumber]" />
+              <Stack.Screen name="cast/episode/[tvId]/[seasonNumber]/[episodeNumber]" />
+              <Stack.Screen name="collection/[id]" />
+              <Stack.Screen name="company/[id]" />
+              <Stack.Screen name="company/[id]/movies" />
+              <Stack.Screen name="company/[id]/tv" />
+              <Stack.Screen name="person/[id]/movies" />
+              <Stack.Screen name="person/[id]/tv" />
+              <Stack.Screen
+                name="video/[mediaKind]/[mediaId]"
+                options={{ animation: "slide_from_bottom", presentation: "card" }}
+              />
+              <Stack.Screen name="discover" />
+              <Stack.Screen name="watch-now" />
+              <Stack.Screen name="auth" options={{ animation: "slide_from_bottom", presentation: "card" }} />
+              <Stack.Screen
+                name="profile-backdrop"
+                options={{ animation: "slide_from_bottom", presentation: "card" }}
+              />
+              <Stack.Screen name="services" />
+              <Stack.Screen name="wrapped" options={{ animation: "slide_from_bottom", presentation: "card" }} />
+            </Stack>
+            <ToastHost />
           </BottomSheetModalProvider>
           <StatusBar style="light" />
         </ThemeProvider>
