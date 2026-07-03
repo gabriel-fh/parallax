@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 
 import { fonts, palette, radii, spacing } from '@/src/shared/theme';
-import { ListHeader, Pill, StickyHeader, Text } from '@/src/shared/ui';
+import {
+  ListHeader,
+  Pill,
+  StickyHeader,
+  Text,
+  type AppBottomSheetRef,
+} from '@/src/shared/ui';
 import { MediaList } from '@/src/features/media';
 
 import { FiltersSheet } from './components/FiltersSheet';
@@ -12,7 +18,7 @@ import { useDiscoverViewModel } from './lib/useDiscoverViewModel';
 
 export function DiscoverScreen() {
   const vm = useDiscoverViewModel();
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersSheet = useRef<AppBottomSheetRef>(null);
 
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -21,7 +27,7 @@ export function DiscoverScreen() {
 
   const filterButton = (
     <Pressable
-      onPress={() => setFiltersOpen(true)}
+      onPress={() => filtersSheet.current?.present()}
       accessibilityRole="button"
       accessibilityLabel="Abrir filtros"
       style={({ pressed }) => [styles.filterBtn, pressed && { opacity: 0.7 }]}
@@ -66,9 +72,9 @@ export function DiscoverScreen() {
       />
 
       <FiltersSheet
-        visible={filtersOpen}
+        ref={filtersSheet}
         genres={vm.genres}
-        onClose={() => setFiltersOpen(false)}
+        onClose={() => filtersSheet.current?.dismiss()}
       />
     </View>
   );

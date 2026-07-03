@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
+import { useTabScroll } from '@/src/stores/tabScroll';
 
 export type TabVariant = 'home' | 'search' | 'collection' | 'profile';
 
@@ -35,7 +36,12 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                     target: route.key,
                     canPreventDefault: true,
                   });
-                  if (!focused && !event.defaultPrevented) navigation.navigate(route.name as any);
+                  if (!focused && !event.defaultPrevented) {
+                    navigation.navigate(route.name as any);
+                  } else if (focused) {
+                    // Re-toque na aba ativa: rola o conteúdo de volta ao topo
+                    useTabScroll.getState().requestScrollToTop(variant);
+                  }
                 }}
               >
                 <Feather

@@ -9,9 +9,11 @@ interface Props {
 }
 
 const { width: WIDTH } = Dimensions.get('window');
-/* PosterCard aplica marginRight interno de 14 — o card ocupa width + 14 */
+/* PosterCard aplica marginRight interno de 14 — o card ocupa width + 14.
+   3 colunas ≈ mesma largura dos cards dos trilhos da Home (110). */
 const POSTER_CARD_MARGIN = 14;
-const CARD_W = Math.floor((WIDTH - spacing.screen * 2) / 2) - POSTER_CARD_MARGIN;
+const COLUMNS = 3;
+const CARD_W = Math.floor((WIDTH - spacing.screen * 2) / COLUMNS) - POSTER_CARD_MARGIN;
 
 export function LibraryGrid({ items }: Props) {
   return (
@@ -40,6 +42,6 @@ const styles = StyleSheet.create({
     paddingTop: 22,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: spacing.block,
+    rowGap: spacing.row + 4,
   },
 });

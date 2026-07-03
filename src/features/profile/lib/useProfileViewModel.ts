@@ -14,11 +14,6 @@ export interface TopGenre {
   count: number;
 }
 
-export interface MediaSplit {
-  movies: number;
-  tv: number;
-}
-
 export interface WatchPace {
   monthCount: number;
   monthHours: string;
@@ -41,8 +36,6 @@ export interface ProfileViewModel {
   signOut: () => void;
   stats: ProfileStat[];
   topGenres: TopGenre[];
-  /** Proporção filmes × séries entre assistidos e favoritos. */
-  mediaSplit: MediaSplit;
   /** Atividade do mês atual vs. anterior — null sem dados. */
   pace: WatchPace | null;
   /** Backdrop do assistido mais recente — capa da Retrospectiva. */
@@ -68,7 +61,7 @@ const formatHours = (minutes: number) => {
   return `${hours.toFixed(hours >= 10 ? 0 : 1)}h`;
 };
 
-const TOP_GENRES = 5;
+const TOP_GENRES = 4;
 const RAIL_LIMIT = 12;
 const TOP_RATED = 3;
 
@@ -124,17 +117,6 @@ export function useProfileViewModel(): ProfileViewModel {
       .slice(0, TOP_GENRES)
       .map(([id, count]) => ({ name: names.get(id)!, count }));
   }, [entries, movieGenres.data, tvGenres.data]);
-
-  const mediaSplit = useMemo<MediaSplit>(() => {
-    let movies = 0;
-    let tv = 0;
-    for (const entry of entries) {
-      if (!entry.watched && !entry.favorite) continue;
-      if (entry.kind === 'movie') movies += 1;
-      else tv += 1;
-    }
-    return { movies, tv };
-  }, [entries]);
 
   const pace = useMemo<WatchPace | null>(() => {
     const now = new Date();
@@ -204,7 +186,6 @@ export function useProfileViewModel(): ProfileViewModel {
     signOut,
     stats,
     topGenres,
-    mediaSplit,
     pace,
     wrappedBackdropPath:
       recentWatched.find((e) => e.snapshot.backdropPath)?.snapshot.backdropPath ?? null,

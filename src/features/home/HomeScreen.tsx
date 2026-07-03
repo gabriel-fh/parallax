@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Extrapolation,
@@ -13,6 +14,7 @@ import { router } from 'expo-router';
 import { fonts, palette } from '@/src/shared/theme';
 import { ErrorState, IconButton, Text } from '@/src/shared/ui';
 import { routes } from '@/src/shared/lib';
+import { useTabScrollToTop } from '@/src/stores/tabScroll';
 import { MediaKindToggle } from '@/src/features/media';
 
 import { HomeTopBar } from './components/HomeTopBar';
@@ -32,6 +34,9 @@ export function HomeScreen() {
   const vm = useHomeData();
   const insets = useSafeAreaInsets();
   const STICKY_H = STICKY_CONTENT_H + insets.top;
+
+  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  useTabScrollToTop('home', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   const scrollY = useSharedValue(0);
   const scrollHandler = useAnimatedScrollHandler((e) => {
@@ -96,6 +101,7 @@ export function HomeScreen() {
 
       {/* ── SCROLLABLE CONTENT ────────────────────────────────────── */}
       <Animated.ScrollView
+        ref={scrollRef}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         style={styles.scroll}

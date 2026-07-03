@@ -10,6 +10,7 @@ import Animated, {
 
 import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { routes } from '@/src/shared/lib';
+import { useTabScrollToTop } from '@/src/stores/tabScroll';
 import { palette, radii, spacing } from '@/src/shared/theme';
 import { IconButton, Text, type AppBottomSheetRef } from '@/src/shared/ui';
 
@@ -19,7 +20,7 @@ import { ProfileAvatar } from './components/ProfileAvatar';
 import { ProfileStatsGrid } from './components/ProfileStatsGrid';
 import { EditProfileSheet } from './components/EditProfileSheet';
 import { WrappedBanner } from './components/WrappedBanner';
-import { TasteProfileCard } from './components/TasteProfileCard';
+import { TopGenresCard } from './components/TopGenresCard';
 import { RhythmCard } from './components/RhythmCard';
 import { RecentWatchedRail } from './components/RecentWatchedRail';
 import { WatchlistRail } from './components/WatchlistRail';
@@ -27,12 +28,14 @@ import { TopRatedList } from './components/TopRatedList';
 import { ServicesSummaryRow } from './components/ServicesSummaryRow';
 import { useProfileViewModel } from './lib/useProfileViewModel';
 
-const AVATAR_SIZE = 104;
-const AVATAR_OVERLAP = AVATAR_SIZE / 2;
+const AVATAR_OVERLAP = 44;
 
 export function ProfileScreen() {
   const vm = useProfileViewModel();
   const editSheet = useRef<AppBottomSheetRef>(null);
+
+  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  useTabScrollToTop('profile', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   const scrollY = useSharedValue(0);
   const scrollHandler = useAnimatedScrollHandler((e) => {
@@ -60,6 +63,7 @@ export function ProfileScreen() {
       />
 
       <Animated.ScrollView
+        ref={scrollRef}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: 140 }}
@@ -75,8 +79,7 @@ export function ProfileScreen() {
           <ProfileAvatar
             uri={vm.avatarUri}
             name={vm.displayName}
-            size={AVATAR_SIZE}
-            borderWidth={1}
+            size={88}
             onPress={vm.changeAvatar}
           />
           <View style={styles.identityText}>
@@ -116,7 +119,7 @@ export function ProfileScreen() {
 
         <RhythmCard pace={vm.pace} />
 
-        <TasteProfileCard genres={vm.topGenres} split={vm.mediaSplit} />
+        <TopGenresCard genres={vm.topGenres} />
 
         <WatchlistRail entries={vm.watchlist} />
 

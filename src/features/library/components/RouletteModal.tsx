@@ -69,7 +69,14 @@ export function RouletteModal({ visible, items, onClose }: Props) {
   const poster = buildImageUrl(current?.snapshot.posterPath, 'w500');
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
       <View style={styles.scrim}>
         <View style={styles.closeBtn}>
           <IconButton icon="x" variant="translucent" onPress={onClose} accessibilityLabel="Fechar" />

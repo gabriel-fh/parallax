@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -10,6 +10,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { motion, palette, spacing } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
+import { useTabScrollToTop } from '@/src/stores/tabScroll';
 import { SearchBar } from './components/SearchBar';
 import { SearchResults } from './components/SearchResults';
 import { SearchDiscover } from './components/SearchDiscover';
@@ -34,6 +35,11 @@ export function SearchScreen() {
     isFetchingMore,
     fetchMore,
   } = useSearch();
+
+  /* Rola a descoberta ao topo no re-toque da aba; a lista de resultados
+     cuida do próprio scroll dentro de SearchResults. */
+  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  useTabScrollToTop('search', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   /* O TextInput vive fora de qualquer ramo condicional: trocar entre
      descoberta e resultados nunca o desmonta — o teclado permanece aberto. */
@@ -72,6 +78,7 @@ export function SearchScreen() {
         />
       ) : (
         <Animated.ScrollView
+          ref={scrollRef}
           contentContainerStyle={{ paddingBottom: 140 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

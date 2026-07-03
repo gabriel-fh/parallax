@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/src/shared/theme';
 import { EmptyState, ErrorState, Text } from '@/src/shared/ui';
+import { useTabScrollToTop } from '@/src/stores/tabScroll';
 import type { TrendingItem } from '@/src/data/api/types';
 
 import { SearchResultRow } from './SearchResultRow';
@@ -47,6 +48,10 @@ export function SearchResults({
 }: Props) {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<TrendingItem>>(null);
+
+  useTabScrollToTop('search', () =>
+    listRef.current?.scrollToOffset({ offset: 0, animated: true }),
+  );
 
   /* Scroll back to top when the search term changes so users always see the
      first results for their new query — even though we keep the previous data

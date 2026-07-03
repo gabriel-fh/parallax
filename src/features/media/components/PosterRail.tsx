@@ -9,7 +9,10 @@ interface Props {
   posterWidth?: number;
 }
 
-export function PosterRail({ data, kind, ranked, posterWidth = 151 }: Props) {
+/** Largura padrão dos posters em trilhos (Home, Perfil, Busca, …). */
+export const RAIL_POSTER_WIDTH = 135;
+
+export function PosterRail({ data, kind, ranked, posterWidth = RAIL_POSTER_WIDTH }: Props) {
   const items = data.slice(0, 20);
   return (
     <FlatList

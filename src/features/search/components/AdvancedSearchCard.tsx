@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { palette, radii, spacing } from '@/src/shared/theme';
+import { palette, spacing } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { routes } from '@/src/shared/lib';
 import { useDiscoverFilters } from '@/src/stores/discoverFilters';
@@ -19,43 +19,28 @@ export function AdvancedSearchCard() {
     <Pressable
       onPress={open}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
+      hitSlop={8}
+      style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
     >
-      <View style={styles.iconFrame}>
-        <Feather name="sliders" size={16} color={palette.text} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text variant="h3">Busca avançada</Text>
-        <Text variant="small" style={{ marginTop: 2 }}>
-          Ano, nota, duração, idioma e onde assistir
-        </Text>
-      </View>
-      <Feather name="arrow-right" size={16} color={palette.textSecondary} />
+      <Feather name="sliders" size={14} color={palette.textSecondary} />
+      <Text variant="caption" style={styles.label}>
+        Busca avançada
+      </Text>
+      <Feather name="chevron-right" size={14} color={palette.textMuted} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.row,
+    alignSelf: 'flex-start',
+    gap: spacing.gap,
     marginHorizontal: spacing.screen,
     marginTop: spacing.block,
-    padding: spacing.row,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.card,
   },
-  iconFrame: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: palette.cardRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: palette.border,
+  label: {
+    color: palette.textSecondary,
   },
 });

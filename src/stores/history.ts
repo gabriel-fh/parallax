@@ -14,6 +14,7 @@ export interface HistoryEntry {
 interface HistoryState {
   entries: HistoryEntry[];
   record: (id: number, kind: MediaKind, snapshot: MediaSnapshot) => void;
+  remove: (id: number, kind: MediaKind) => void;
   clear: () => void;
 }
 
@@ -33,6 +34,9 @@ export const useHistory = create<HistoryState>()(
           ),
         });
       },
+
+      remove: (id, kind) =>
+        set({ entries: get().entries.filter((e) => !(e.id === id && e.kind === kind)) }),
 
       clear: () => set({ entries: [] }),
     }),

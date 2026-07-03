@@ -14,6 +14,12 @@ export type AppBottomSheetRef = BottomSheetModal;
 interface Props {
   children: React.ReactNode;
   onDismiss?: () => void;
+  /**
+   * Altura fixa do sheet (ex. `['86%']`). Sem ela, o sheet se dimensiona pelo
+   * conteúdo. Com ela, o conteúdo controla o próprio scroll — use
+   * `BottomSheetScrollView` na parte rolável.
+   */
+  snapPoints?: (string | number)[];
 }
 
 /**
@@ -22,7 +28,7 @@ interface Props {
  * qualquer tela; requer o BottomSheetModalProvider no layout raiz.
  */
 export const AppBottomSheet = forwardRef<AppBottomSheetRef, Props>(
-  function AppBottomSheet({ children, onDismiss }, ref) {
+  function AppBottomSheet({ children, onDismiss, snapPoints }, ref) {
     const insets = useSafeAreaInsets();
 
     const renderBackdrop = useCallback(
@@ -41,7 +47,8 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, Props>(
     return (
       <BottomSheetModal
         ref={ref}
-        enableDynamicSizing
+        enableDynamicSizing={!snapPoints}
+        snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         backgroundStyle={{
           backgroundColor: palette.surface,
@@ -57,6 +64,7 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, Props>(
       >
         <BottomSheetView
           style={{
+            flex: snapPoints ? 1 : undefined,
             paddingHorizontal: spacing.screen,
             paddingBottom: insets.bottom + spacing.block,
           }}

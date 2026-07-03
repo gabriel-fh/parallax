@@ -1,5 +1,7 @@
 export { PosterCard } from './components/PosterCard';
 export { PosterRail } from './components/PosterRail';
+export { SnapshotRail } from './components/SnapshotRail';
+export type { SnapshotRailEntry } from './components/SnapshotRail';
 export { CastCard } from './components/CastCard';
 export { CastRail } from './components/CastRail';
 export { EpisodeCard } from './components/EpisodeCard';

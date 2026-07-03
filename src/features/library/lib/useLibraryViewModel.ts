@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useMovieGenres, useTvGenres } from '@/src/data/queries';
 import { useLibrary, type MediaSnapshot } from '@/src/stores/library';
 import { useHistory } from '@/src/stores/history';
 import type { MediaKind } from '@/src/data/api/types';
 
 export type LibrarySegment = 'watchlist' | 'watched' | 'favorites' | 'history';
+export type LibraryKindFilter = 'all' | MediaKind;
 
 /** Item unificado — entradas da biblioteca e do histórico na mesma forma. */
 export interface LibraryListItem {
@@ -16,6 +18,11 @@ export interface LibraryListItem {
   timestamp: number;
 }
 
+export interface LibraryGenreOption {
+  id: number;
+  name: string;
+}
+
 export interface LibraryViewModel {
   segment: LibrarySegment;
   setSegment: (segment: LibrarySegment) => void;
@@ -23,24 +30,36 @@ export interface LibraryViewModel {
   counts: Record<LibrarySegment, number>;
   /** Total de títulos salvos (todas as marcações). */
   totalCount: number;
-  /** Resumo contextual do segmento ativo (ex.: "8 filmes · 4 séries"). */
-  metaLine: string | null;
+  kindFilter: LibraryKindFilter;
+  setKindFilter: (kind: LibraryKindFilter) => void;
+  /** Gênero selecionado no filtro — null mostra todos. */
+  genreFilter: number | null;
+  setGenreFilter: (genreId: number | null) => void;
+  /** Nota TMDB mínima — null mostra todos. */
+  minRating: number | null;
+  setMinRating: (rating: number | null) => void;
+  /** Gêneros presentes no segmento atual (opções do filtro). */
+  genreOptions: LibraryGenreOption[];
+  hasActiveFilters: boolean;
+  clearFilters: () => void;
   /** Sorteia um item do segmento atual (roleta "não sei o que assistir"). */
   pickRandom: () => LibraryListItem | undefined;
   clearHistory: () => void;
+  removeFromHistory: (id: number, kind: MediaKind) => void;
 }
-
-const hoursLabel = (minutes: number) => {
-  if (minutes <= 0) return '0h';
-  const hours = Math.round(minutes / 60);
-  return hours >= 1 ? `${hours}h` : `${minutes}m`;
-};
 
 export function useLibraryViewModel(): LibraryViewModel {
   const entries = useLibrary((s) => s.entries);
   const historyEntries = useHistory((s) => s.entries);
   const clearHistory = useHistory((s) => s.clear);
+  const removeFromHistory = useHistory((s) => s.remove);
   const [segment, setSegment] = useState<LibrarySegment>('watchlist');
+  const [kindFilter, setKindFilter] = useState<LibraryKindFilter>('all');
+  const [genreFilter, setGenreFilter] = useState<number | null>(null);
+  const [minRating, setMinRating] = useState<number | null>(null);
+
+  const movieGenres = useMovieGenres();
+  const tvGenres = useTvGenres();
 
   const lists = useMemo<Record<LibrarySegment, LibraryListItem[]>>(() => {
     const watchlist = entries
@@ -90,34 +109,43 @@ export function useLibraryViewModel(): LibraryViewModel {
     [lists],
   );
 
-  const items = lists[segment];
+  const items = useMemo(
+    () =>
+      lists[segment].filter((item) => {
+        if (kindFilter !== 'all' && item.kind !== kindFilter) return false;
+        if (genreFilter !== null && !(item.snapshot.genreIds ?? []).includes(genreFilter)) {
+          return false;
+        }
+        if (minRating !== null && (item.snapshot.voteAverage ?? 0) < minRating) return false;
+        return true;
+      }),
+    [lists, segment, kindFilter, genreFilter, minRating],
+  );
 
-  const metaLine = useMemo<string | null>(() => {
-    if (items.length === 0 || segment === 'history') return null;
+  const genreOptions = useMemo<LibraryGenreOption[]>(() => {
+    const names = new Map<number, string>();
+    for (const g of movieGenres.data?.genres ?? []) names.set(g.id, g.name);
+    for (const g of tvGenres.data?.genres ?? []) if (!names.has(g.id)) names.set(g.id, g.name);
 
-    const movies = items.filter((i) => i.kind === 'movie').length;
-    const shows = items.length - movies;
-    const kinds = [
-      movies > 0 ? `${movies} ${movies === 1 ? 'filme' : 'filmes'}` : null,
-      shows > 0 ? `${shows} ${shows === 1 ? 'série' : 'séries'}` : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-
-    if (segment === 'watched') {
-      const minutes = items.reduce((sum, i) => sum + (i.snapshot.runtimeMinutes ?? 0), 0);
-      const rated = items.filter((i) => i.rating !== undefined);
-      const average =
-        rated.length > 0
-          ? (rated.reduce((sum, i) => sum + (i.rating ?? 0), 0) / rated.length).toFixed(1)
-          : null;
-      return [kinds, `${hoursLabel(minutes)} de tela`, average ? `nota média ${average}` : null]
-        .filter(Boolean)
-        .join(' · ');
+    const present = new Set<number>();
+    for (const item of lists[segment]) {
+      if (kindFilter !== 'all' && item.kind !== kindFilter) continue;
+      for (const genreId of item.snapshot.genreIds ?? []) present.add(genreId);
     }
 
-    return kinds;
-  }, [items, segment]);
+    return [...present]
+      .filter((id) => names.has(id))
+      .map((id) => ({ id, name: names.get(id)! }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [lists, segment, kindFilter, movieGenres.data, tvGenres.data]);
+
+  const hasActiveFilters = kindFilter !== 'all' || genreFilter !== null || minRating !== null;
+
+  const clearFilters = useCallback(() => {
+    setKindFilter('all');
+    setGenreFilter(null);
+    setMinRating(null);
+  }, []);
 
   const pickRandom = useCallback(() => {
     if (items.length === 0) return undefined;
@@ -130,8 +158,17 @@ export function useLibraryViewModel(): LibraryViewModel {
     items,
     counts,
     totalCount: entries.length,
-    metaLine,
+    kindFilter,
+    setKindFilter,
+    genreFilter,
+    setGenreFilter,
+    minRating,
+    setMinRating,
+    genreOptions,
+    hasActiveFilters,
+    clearFilters,
     pickRandom,
     clearHistory,
+    removeFromHistory,
   };
 }

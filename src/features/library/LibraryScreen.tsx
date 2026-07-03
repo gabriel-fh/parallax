@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 
 import { palette, spacing } from '@/src/shared/theme';
-import { StickyHeader, Text } from '@/src/shared/ui';
+import { EmptyState, StickyHeader, Text, type AppBottomSheetRef } from '@/src/shared/ui';
+import { useTabScrollToTop } from '@/src/stores/tabScroll';
 import { LibraryHeader } from './components/LibraryHeader';
 import { LibraryGrid } from './components/LibraryGrid';
 import { LibraryEmpty } from './components/LibraryEmpty';
 import { LibrarySegments, type SegmentOption } from './components/LibrarySegments';
+import { LibraryFilterBar } from './components/LibraryFilterBar';
+import { LibraryFiltersSheet } from './components/LibraryFiltersSheet';
 import { LibraryToolbar } from './components/LibraryToolbar';
 import { HistoryList } from './components/HistoryList';
 import { RouletteModal } from './components/RouletteModal';
@@ -16,6 +19,10 @@ import { useLibraryViewModel } from './lib/useLibraryViewModel';
 export function LibraryScreen() {
   const vm = useLibraryViewModel();
   const [rouletteOpen, setRouletteOpen] = useState(false);
+  const filtersSheet = useRef<AppBottomSheetRef>(null);
+
+  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  useTabScrollToTop('collection', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -29,11 +36,14 @@ export function LibraryScreen() {
     { value: 'history', label: 'Histórico', count: vm.counts.history },
   ];
 
+  const filteredToEmpty = vm.hasActiveFilters && vm.counts[vm.segment] > 0;
+
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <StickyHeader scrollY={scrollY} title="Biblioteca" />
 
       <Animated.ScrollView
+        ref={scrollRef}
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: 140 }}
@@ -45,10 +55,13 @@ export function LibraryScreen() {
           <LibrarySegments options={segments} value={vm.segment} onChange={vm.setSegment} />
         </View>
 
-        {vm.metaLine ? (
-          <Text variant="monoSmall" style={styles.metaLine}>
-            {vm.metaLine}
-          </Text>
+        {vm.counts[vm.segment] > 0 ? (
+          <LibraryFilterBar
+            kindFilter={vm.kindFilter}
+            onKindChange={vm.setKindFilter}
+            filtersActive={vm.genreFilter !== null || vm.minRating !== null}
+            onOpenFilters={() => filtersSheet.current?.present()}
+          />
         ) : null}
 
         {vm.segment === 'watchlist' && vm.items.length > 0 ? (
@@ -71,13 +84,44 @@ export function LibraryScreen() {
         ) : null}
 
         {vm.items.length === 0 ? (
-          <LibraryEmpty segment={vm.segment} />
+          filteredToEmpty ? (
+            <View>
+              <EmptyState
+                icon="filter"
+                framed
+                title="Nada com esses filtros"
+                description="Ajuste o tipo, gênero ou nota para ver seus títulos."
+              />
+              <Pressable
+                onPress={vm.clearFilters}
+                hitSlop={8}
+                style={({ pressed }) => [styles.clearFiltersRow, pressed && { opacity: 0.7 }]}
+              >
+                <Text variant="caption" style={{ color: palette.text }}>
+                  Limpar filtros
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <LibraryEmpty segment={vm.segment} />
+          )
         ) : vm.segment === 'history' ? (
-          <HistoryList items={vm.items} />
+          <HistoryList items={vm.items} onRemove={vm.removeFromHistory} />
         ) : (
           <LibraryGrid items={vm.items} />
         )}
       </Animated.ScrollView>
+
+      <LibraryFiltersSheet
+        ref={filtersSheet}
+        genreOptions={vm.genreOptions}
+        genreFilter={vm.genreFilter}
+        onGenreChange={vm.setGenreFilter}
+        minRating={vm.minRating}
+        onMinRatingChange={vm.setMinRating}
+        hasActiveFilters={vm.hasActiveFilters}
+        onClear={vm.clearFilters}
+      />
 
       <RouletteModal
         visible={rouletteOpen}
@@ -89,13 +133,13 @@ export function LibraryScreen() {
 }
 
 const styles = StyleSheet.create({
-  metaLine: {
-    paddingHorizontal: spacing.screen,
-    marginTop: spacing.row,
-  },
   clearRow: {
     alignSelf: 'flex-end',
     paddingHorizontal: spacing.screen,
+    marginTop: spacing.row,
+  },
+  clearFiltersRow: {
+    alignSelf: 'center',
     marginTop: spacing.row,
   },
 });
