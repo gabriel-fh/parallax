@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { useItemsWatchProviders } from '@/src/data/queries';
-import { useLibrary } from '@/src/stores/library';
+import { useItemsWatchProviders, useLibraryEntries } from '@/src/data/queries';
 import { usePreferences } from '@/src/stores/preferences';
 import type { ProviderItem } from '@/src/data/api/types';
 import type { LibraryListItem } from './useLibraryViewModel';
@@ -24,7 +23,7 @@ export interface WatchNowViewModel {
 const MAX_ITEMS = 40;
 
 export function useWatchNowViewModel(): WatchNowViewModel {
-  const entries = useLibrary((s) => s.entries);
+  const { entries } = useLibraryEntries();
   const myProviderIds = usePreferences((s) => s.myProviderIds);
   const region = usePreferences((s) => s.watchRegion);
 

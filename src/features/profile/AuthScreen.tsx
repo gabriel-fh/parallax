@@ -1,20 +1,27 @@
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { hasAppApi } from '@/src/data/api/client';
-import { fonts, palette, radii, spacing } from '@/src/shared/theme';
+import { palette, spacing } from '@/src/shared/theme';
 import { Pill, StickyHeader, Text } from '@/src/shared/ui';
 
+import { FormTextInput } from './components/FormTextInput';
+import { GoogleLogo } from './components/GoogleLogo';
+import { SubmitButton } from './components/SubmitButton';
+import { UsernameAvailabilityHint } from './components/UsernameAvailabilityHint';
 import { useAuthViewModel } from './lib/useAuthViewModel';
+
+const TITLES = {
+  signin: 'Bem-vindo de volta',
+  signup: 'Criar conta',
+  username: 'Escolha seu @username',
+} as const;
+
+const SUBTITLES = {
+  signin: 'Suas listas, notas e favoritos sincronizados entre aparelhos.',
+  signup: 'Crie sua conta para salvar filmes e séries na nuvem.',
+  username: 'É como outras pessoas vão te encontrar. Dá pra mudar depois.',
+} as const;
 
 export function AuthScreen() {
   const insets = useSafeAreaInsets();
@@ -39,60 +46,96 @@ export function AuthScreen() {
       >
         <View style={[styles.content, { paddingTop: insets.top + 52 + spacing.row }]}>
           <Text variant="overline">SUA CONTA</Text>
-          <Text variant="h1" style={{ marginTop: 8 }}>
-            {vm.mode === 'signin' ? 'Bem-vindo de volta' : 'Criar conta'}
+          <Text variant="h1" style={{ marginTop: spacing.gap }}>
+            {TITLES[vm.step]}
           </Text>
-          <Text variant="bodyMuted" style={{ marginTop: 8 }}>
-            {hasAppApi
-              ? 'Sincronize suas listas, notas e favoritos entre aparelhos.'
-              : 'Conta local de demonstração — os dados ficam neste aparelho até o backend ser conectado.'}
+          <Text variant="bodyMuted" style={{ marginTop: spacing.gap }}>
+            {SUBTITLES[vm.step]}
           </Text>
 
-          <View style={styles.modeRow}>
-            <Pill
-              label="Entrar"
-              active={vm.mode === 'signin'}
-              onPress={() => vm.setMode('signin')}
-            />
-            <Pill
-              label="Criar conta"
-              active={vm.mode === 'signup'}
-              onPress={() => vm.setMode('signup')}
-            />
-          </View>
+          {vm.step !== 'username' ? (
+            <View style={styles.modeRow}>
+              <Pill
+                label="Entrar"
+                active={vm.step === 'signin'}
+                onPress={() => vm.setStep('signin')}
+              />
+              <Pill
+                label="Criar conta"
+                active={vm.step === 'signup'}
+                onPress={() => vm.setStep('signup')}
+              />
+            </View>
+          ) : (
+            <View style={styles.modeRow} />
+          )}
 
-          {vm.mode === 'signup' ? (
-            <TextInput
-              style={styles.input}
-              placeholder="Nome"
-              placeholderTextColor={palette.textMuted}
-              value={vm.name}
-              onChangeText={vm.setName}
-              autoCapitalize="words"
-              autoComplete="name"
-            />
+          {vm.step === 'signin' ? (
+            <>
+              <FormTextInput
+                control={vm.signInControl}
+                name="email"
+                placeholder="E-mail"
+                autoCapitalize="none"
+                keyboardType="email-address"
+                autoComplete="email"
+              />
+              <FormTextInput
+                control={vm.signInControl}
+                name="password"
+                placeholder="Senha"
+                secureTextEntry
+                autoComplete="password"
+              />
+            </>
           ) : null}
 
-          <TextInput
-            style={styles.input}
-            placeholder="E-mail"
-            placeholderTextColor={palette.textMuted}
-            value={vm.email}
-            onChangeText={vm.setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            autoComplete="email"
-          />
+          {vm.step === 'signup' ? (
+            <>
+              <FormTextInput
+                control={vm.signUpControl}
+                name="name"
+                placeholder="Nome"
+                autoCapitalize="words"
+                autoComplete="name"
+              />
+              <FormTextInput
+                control={vm.signUpControl}
+                name="email"
+                placeholder="E-mail"
+                autoCapitalize="none"
+                keyboardType="email-address"
+                autoComplete="email"
+              />
+              <FormTextInput
+                control={vm.signUpControl}
+                name="password"
+                placeholder="Senha (8+ com maiúscula, número e símbolo)"
+                secureTextEntry
+                autoComplete="new-password"
+              />
+              <FormTextInput
+                control={vm.signUpControl}
+                name="confirmPassword"
+                placeholder="Confirmar senha"
+                secureTextEntry
+                autoComplete="new-password"
+              />
+            </>
+          ) : null}
 
-          <TextInput
-            style={styles.input}
-            placeholder="Senha (mín. 6 caracteres)"
-            placeholderTextColor={palette.textMuted}
-            value={vm.password}
-            onChangeText={vm.setPassword}
-            secureTextEntry
-            autoComplete="password"
-          />
+          {vm.step === 'username' ? (
+            <>
+              <FormTextInput
+                control={vm.usernameControl}
+                name="username"
+                placeholder="username"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <UsernameAvailabilityHint status={vm.usernameStatus} />
+            </>
+          ) : null}
 
           {vm.error ? (
             <Text variant="small" style={styles.error}>
@@ -100,24 +143,30 @@ export function AuthScreen() {
             </Text>
           ) : null}
 
-          <Pressable
-            onPress={vm.submit}
-            disabled={!vm.canSubmit}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.submit,
-              !vm.canSubmit && { opacity: 0.4 },
-              pressed && { opacity: 0.75 },
-            ]}
-          >
-            {vm.pending ? (
-              <ActivityIndicator color={palette.bg} />
-            ) : (
-              <Text variant="caption" style={{ color: palette.bg }}>
-                {vm.mode === 'signin' ? 'Entrar' : 'Criar conta'}
-              </Text>
-            )}
-          </Pressable>
+          {vm.step === 'signin' ? (
+            <SubmitButton label="Entrar" onPress={vm.submitSignIn} pending={vm.pending} />
+          ) : null}
+          {vm.step === 'signup' ? (
+            <SubmitButton label="Criar conta" onPress={vm.submitSignUp} pending={vm.pending} />
+          ) : null}
+          {vm.step === 'username' ? (
+            <SubmitButton
+              label="Continuar"
+              onPress={vm.submitUsername}
+              pending={vm.pending}
+              disabled={!vm.canSubmitUsername}
+            />
+          ) : null}
+
+          {vm.step !== 'username' ? (
+            <SubmitButton
+              label="Continuar com Google"
+              onPress={() => void vm.signInWithGoogle()}
+              pending={false}
+              outline
+              icon={<GoogleLogo />}
+            />
+          ) : null}
         </View>
       </Animated.ScrollView>
     </KeyboardAvoidingView>
@@ -132,30 +181,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.gap,
     marginTop: spacing.block,
-    marginBottom: spacing.row,
-  },
-  input: {
-    height: 52,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.card,
-    paddingHorizontal: spacing.row,
-    marginTop: spacing.gap,
-    fontFamily: fonts.body,
-    fontSize: 15,
-    color: palette.text,
+    marginBottom: spacing.gap,
   },
   error: {
     color: palette.danger,
     marginTop: spacing.row,
-  },
-  submit: {
-    height: 52,
-    borderRadius: radii.pill,
-    backgroundColor: palette.text,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.block,
   },
 });

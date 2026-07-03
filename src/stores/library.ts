@@ -4,8 +4,8 @@ import { appStorage } from '@/src/shared/lib/storage';
 import type { MediaKind, MovieDetail, MovieSummary, TvDetail } from '@/src/data/api/types';
 
 /**
- * Snapshot mínimo do título guardado junto da entrada — permite renderizar a
- * Biblioteca instantaneamente (e offline) sem refazer N requests de detalhe.
+ * Snapshot mínimo do título — o que o cache parcial do TMDB (`media` no
+ * Supabase) guarda para renderizar cards nas listas sem novas requests.
  */
 export interface MediaSnapshot {
   title: string;
@@ -68,93 +68,25 @@ export interface LibraryEntry {
   snapshot: MediaSnapshot;
 }
 
-interface LibraryState {
+interface LegacyLibraryState {
   entries: LibraryEntry[];
-  toggleFavorite: (id: number, kind: MediaKind, snapshot: MediaSnapshot) => void;
-  toggleWatchlist: (id: number, kind: MediaKind, snapshot: MediaSnapshot) => void;
-  toggleWatched: (id: number, kind: MediaKind, snapshot: MediaSnapshot) => void;
-  setRating: (id: number, kind: MediaKind, rating: number | undefined) => void;
-  getEntry: (id: number, kind: MediaKind) => LibraryEntry | undefined;
-  /** Substitui todo o estado — usado pela sincronização com o backend. */
-  replaceAll: (entries: LibraryEntry[]) => void;
+  clear: () => void;
 }
 
-const keyOf = (id: number, kind: MediaKind) => `${kind}-${id}`;
-
-function mutate(
-  entries: LibraryEntry[],
-  id: number,
-  kind: MediaKind,
-  snapshot: MediaSnapshot,
-  change: (entry: LibraryEntry) => LibraryEntry,
-): LibraryEntry[] {
-  const existing = entries.find((e) => keyOf(e.id, e.kind) === keyOf(id, kind));
-  const base: LibraryEntry = existing ?? {
-    id,
-    kind,
-    favorite: false,
-    watchlist: false,
-    watched: false,
-    addedAt: Date.now(),
-    snapshot,
-  };
-  // Atualiza o snapshot a cada interação para manter poster/nota frescos
-  const next = change({ ...base, snapshot });
-  const rest = entries.filter((e) => keyOf(e.id, e.kind) !== keyOf(id, kind));
-  // Entrada sem nenhuma marcação é descartada
-  if (!next.favorite && !next.watchlist && !next.watched) return rest;
-  return [...rest, next];
-}
-
-export const useLibrary = create<LibraryState>()(
+/**
+ * LEGADO — acervo salvo no AsyncStorage antes da migração para o Supabase.
+ * Mantido apenas para oferecer o merge no primeiro login (stores/auth.ts);
+ * a biblioteca agora vive no banco e é lida via `useLibraryEntries()`
+ * (src/data/queries/library.ts). Não usar em telas novas.
+ */
+export const useLegacyLibrary = create<LegacyLibraryState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       entries: [],
-
-      toggleFavorite: (id, kind, snapshot) =>
-        set({
-          entries: mutate(get().entries, id, kind, snapshot, (e) => ({
-            ...e,
-            favorite: !e.favorite,
-          })),
-        }),
-
-      toggleWatchlist: (id, kind, snapshot) =>
-        set({
-          entries: mutate(get().entries, id, kind, snapshot, (e) => ({
-            ...e,
-            watchlist: !e.watchlist,
-          })),
-        }),
-
-      toggleWatched: (id, kind, snapshot) =>
-        set({
-          entries: mutate(get().entries, id, kind, snapshot, (e) => {
-            const watched = !e.watched;
-            return {
-              ...e,
-              watched,
-              // Marcar como assistido tira de "quero ver"; desmarcar limpa a nota
-              watchlist: watched ? false : e.watchlist,
-              watchedAt: watched ? Date.now() : undefined,
-              rating: watched ? e.rating : undefined,
-            };
-          }),
-        }),
-
-      setRating: (id, kind, rating) =>
-        set({
-          entries: get().entries.map((e) =>
-            keyOf(e.id, e.kind) === keyOf(id, kind) ? { ...e, rating } : e,
-          ),
-        }),
-
-      getEntry: (id, kind) =>
-        get().entries.find((e) => keyOf(e.id, e.kind) === keyOf(id, kind)),
-
-      replaceAll: (entries) => set({ entries }),
+      clear: () => set({ entries: [] }),
     }),
     {
+      // Mesmo nome/versão do store antigo — lê o que já estava salvo.
       name: 'parallax:library',
       version: 1,
       storage: createJSONStorage(() => appStorage),

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
@@ -17,8 +18,17 @@ interface Props {
 
 /** Avatar do usuário — foto do aparelho ou iniciais. */
 export function ProfileAvatar({ uri, name, size = 88, borderWidth = 2, onPress }: Props) {
-  const content = uri ? (
-    <Image source={{ uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+  // URL inválida (ex.: upload antigo corrompido) → cai nas iniciais
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [uri]);
+
+  const content = uri && !failed ? (
+    <Image
+      source={{ uri }}
+      style={{ width: '100%', height: '100%' }}
+      contentFit="cover"
+      onError={() => setFailed(true)}
+    />
   ) : (
     <Text style={[styles.initials, { fontSize: size * 0.32 }]}>{getInitials(name)}</Text>
   );

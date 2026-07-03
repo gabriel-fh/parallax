@@ -45,6 +45,10 @@ app-example
 # env
 .env
 
+# supabase (cache do CLI — as migrações são versionadas)
+supabase/.temp/
+supabase/.branches/
+
 # vscode
 .vscode/
 

@@ -27,8 +27,9 @@ export const routes = {
   // Watchlist × serviços de streaming do usuário
   watchNow: '/watch-now' as Href,
 
-  // Conta (login/cadastro)
+  // Conta (login/cadastro) e conexões (métodos de login vinculados)
   auth: '/auth' as Href,
+  connections: '/connections' as Href,
 
   // Perfil — capa, serviços e retrospectiva
   profileBackdrop: '/profile-backdrop' as Href,

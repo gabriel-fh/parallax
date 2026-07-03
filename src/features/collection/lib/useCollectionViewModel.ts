@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
-import { useCollection } from '@/src/data/queries';
-import { snapshotFromMovieSummary, useLibrary } from '@/src/stores/library';
+import { useCollection, useLibraryEntries, useLibraryMutations } from '@/src/data/queries';
+import { snapshotFromMovieSummary } from '@/src/stores/library';
+import { useAuthGate } from '@/src/stores/authGate';
 import type { CollectionDetail, MovieSummary } from '@/src/data/api/types';
 
 export interface CollectionAggregates {
@@ -75,8 +76,9 @@ export function useCollectionViewModel(id: number): CollectionViewModel {
     };
   }, [chronological]);
 
-  const entries = useLibrary((s) => s.entries);
-  const toggleWatchedInLibrary = useLibrary((s) => s.toggleWatched);
+  const { entries } = useLibraryEntries();
+  const { toggle, isSignedIn } = useLibraryMutations();
+  const openAuthGate = useAuthGate((s) => s.open);
 
   const watchedIds = useMemo(
     () => new Set(entries.filter((e) => e.kind === 'movie' && e.watched).map((e) => e.id)),
@@ -86,9 +88,19 @@ export function useCollectionViewModel(id: number): CollectionViewModel {
   const isWatched = useCallback((movieId: number) => watchedIds.has(movieId), [watchedIds]);
 
   const toggleWatched = useCallback(
-    (movie: MovieSummary) =>
-      toggleWatchedInLibrary(movie.id, 'movie', snapshotFromMovieSummary(movie)),
-    [toggleWatchedInLibrary],
+    (movie: MovieSummary) => {
+      if (!isSignedIn) {
+        openAuthGate();
+        return;
+      }
+      toggle({
+        tmdbId: movie.id,
+        kind: 'movie',
+        snapshot: snapshotFromMovieSummary(movie),
+        toggle: 'watched',
+      });
+    },
+    [toggle, isSignedIn, openAuthGate],
   );
 
   const watchedCount = chronological.filter((m) => watchedIds.has(m.id)).length;

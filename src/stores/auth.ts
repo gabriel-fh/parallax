@@ -1,141 +1,184 @@
-import { configureAppAuth } from "@/src/data/api/client";
-import { authApi, libraryApi, type AppUser } from "@/src/data/services";
-import { appStorage } from "@/src/shared/lib/storage";
+/**
+ * Estado de autenticação da UI.
+ *
+ * A sessão em si vive no supabase-js (AsyncStorage) e é espelhada por
+ * `useSession` (camada de dados). Este store deriva o `AppUser` exibido
+ * (sessão + linha de `profiles`) e cuida da migração one-shot da biblioteca
+ * local antiga (AsyncStorage) para o Supabase no primeiro login.
+ */
+import { queryClient, queryKeys } from "@/src/data/queryClient";
+import type { AppUser } from "@/src/data/services";
+import { authService, libraryService, profileService } from "@/src/data/services";
+import { supabase } from "@/src/data/supabase/client";
+import { getSessionUserId, startSessionListener, useSession } from "@/src/data/supabase/session";
+import type { ProfileRow } from "@/src/data/supabase/types";
+import type { Session } from "@supabase/supabase-js";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
-import { useLibrary, type LibraryEntry } from "./library";
+import { useLegacyLibrary, type LibraryEntry } from "./library";
+import { usePreferences } from "./preferences";
+import { useProfile } from "./profile";
 
 interface AuthState {
   user: AppUser | null;
-  accessToken: string | null;
-  pending: boolean;
+  /** Perfil bruto (username, etc.) — null enquanto carrega ou sem sessão. */
+  profile: ProfileRow | null;
+  /** Entradas locais antigas que ainda não existem no servidor. */
   mergePrompt: LibraryEntry[];
   dismissMergePrompt: () => void;
   confirmMergePrompt: () => Promise<void>;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Recarrega o profile (após definir username, trocar avatar, ...). */
+  refreshProfile: () => Promise<void>;
 }
 
-export const useAuth = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      accessToken: null,
-      pending: false,
-      mergePrompt: [],
+function toAppUser(session: Session, profile: ProfileRow | null): AppUser {
+  return {
+    id: session.user.id,
+    name: profile?.display_name || (session.user.user_metadata?.name as string) || "",
+    email: session.user.email ?? "",
+    username: profile?.username ?? null,
+    avatarUrl: profile?.avatar_url ?? null,
+  };
+}
 
-      dismissMergePrompt: () => set({ mergePrompt: [] }),
+export const useAuth = create<AuthState>()((set, get) => ({
+  user: null,
+  profile: null,
+  mergePrompt: [],
 
-      confirmMergePrompt: async () => {
-        const localEntries = useLibrary.getState().entries;
-        if (localEntries.length === 0) {
-          set({ mergePrompt: [] });
-          return;
-        }
+  dismissMergePrompt: () => {
+    // Recusou a migração — descarta o acervo local antigo para não
+    // perguntar de novo a cada login.
+    useLegacyLibrary.getState().clear();
+    set({ mergePrompt: [] });
+  },
 
-        const remote = await libraryApi.pull();
-        const localUnique = localEntries.filter(
-          (entry) =>
-            !remote.some((remoteEntry) => `${remoteEntry.kind}-${remoteEntry.id}` === `${entry.kind}-${entry.id}`),
-        );
-        const merged = [...remote, ...localUnique];
-        useLibrary.getState().replaceAll(merged);
-        await libraryApi.push(merged);
-        set({ mergePrompt: [] });
-      },
+  confirmMergePrompt: async () => {
+    const userId = getSessionUserId();
+    const entries = get().mergePrompt;
+    if (!userId || entries.length === 0) {
+      set({ mergePrompt: [] });
+      return;
+    }
+    await libraryService.pushEntries(userId, entries);
+    useLegacyLibrary.getState().clear();
+    set({ mergePrompt: [] });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.library.all(userId) });
+  },
 
-      signIn: async (email, password) => {
-        set({ pending: true });
-        try {
-          const session = await authApi.signIn(email, password);
-          set({ user: session.user, accessToken: session.accessToken });
-          const remote = await libraryApi.pull();
-          const localEntries = useLibrary.getState().entries;
-          const hasRemoteEntries = remote.length > 0;
-          const hasLocalEntries = localEntries.length > 0;
-          const localUnique = localEntries.filter(
-            (entry) =>
-              !remote.some((remoteEntry) => `${remoteEntry.kind}-${remoteEntry.id}` === `${entry.kind}-${entry.id}`),
-          );
+  signOut: async () => {
+    await authService.signOut().catch(() => {});
+    // onAuthStateChange cuida da limpeza de estado
+  },
 
-          if (hasLocalEntries && localUnique.length > 0) {
-            set({ mergePrompt: localUnique });
-          } else if (hasRemoteEntries) {
-            useLibrary.getState().replaceAll(remote);
-          } else {
-            useLibrary.getState().replaceAll([]);
-          }
-        } finally {
-          set({ pending: false });
-        }
-      },
+  refreshProfile: async () => {
+    const session = useSession.getState().session;
+    if (!session) return;
+    const profile = await profileService.fetchMine(session.user.id).catch(() => null);
+    set({ profile, user: toAppUser(session, profile) });
+  },
+}));
 
-      signUp: async (name, email, password) => {
-        set({ pending: true });
-        try {
-          const session = await authApi.signUp(name, email, password);
-          set({ user: session.user, accessToken: session.accessToken });
-          const localEntries = useLibrary.getState().entries;
-          const remote = await libraryApi.pull();
-          const localUnique = localEntries.filter(
-            (entry) =>
-              !remote.some((remoteEntry) => `${remoteEntry.kind}-${remoteEntry.id}` === `${entry.kind}-${entry.id}`),
-          );
+// ---------------------------------------------------------------------------
+// Bootstrap — chamado uma vez em app/_layout.tsx
+// ---------------------------------------------------------------------------
 
-          if (localUnique.length > 0) {
-            set({ mergePrompt: localUnique });
-          } else if (remote.length > 0) {
-            useLibrary.getState().replaceAll(remote);
-            await libraryApi.push(useLibrary.getState().entries);
-          } else {
-            useLibrary.getState().replaceAll([]);
-            await libraryApi.push(useLibrary.getState().entries);
-          }
-        } finally {
-          set({ pending: false });
-        }
-      },
+/** Evita eco ao hidratar os stores locais com dados vindos do servidor. */
+let hydratingPrefs = false;
 
-      signOut: async () => {
-        await authApi.signOut().catch(() => {});
-        useLibrary.getState().replaceAll([]);
-        set({ user: null, accessToken: null, mergePrompt: [] });
-      },
-    }),
-    {
-      name: "parallax:auth",
-      version: 1,
-      storage: createJSONStorage(() => appStorage),
-      partialize: (s) => ({ user: s.user, accessToken: s.accessToken }),
-    },
-  ),
-);
+async function onSignedIn(session: Session): Promise<void> {
+  const profile = await profileService.fetchMine(session.user.id).catch(() => null);
+  useAuth.setState({ profile, user: toAppUser(session, profile) });
+
+  // Preferências remotas → stores locais (cache de leitura para a UI)
+  if (profile) {
+    hydratingPrefs = true;
+    try {
+      usePreferences.setState({
+        watchRegion: profile.watch_region,
+        myProviderIds: profile.provider_ids,
+      });
+      useProfile.setState({
+        avatarUri: profile.avatar_url,
+        backdrop: profile.backdrop_path
+          ? { path: profile.backdrop_path, title: profile.backdrop_title ?? "" }
+          : null,
+      });
+    } finally {
+      hydratingPrefs = false;
+    }
+  }
+
+  // Migração da biblioteca local antiga (uma vez): oferece merge do que
+  // ainda não existe no servidor.
+  const legacy = useLegacyLibrary.getState().entries;
+  if (legacy.length > 0) {
+    const remote = await libraryService.fetchLibrary(session.user.id).catch(() => []);
+    const remoteKeys = new Set(remote.map((e) => `${e.kind}-${e.id}`));
+    const unique = legacy.filter((e) => !remoteKeys.has(`${e.kind}-${e.id}`));
+    if (unique.length > 0) {
+      useAuth.setState({ mergePrompt: unique });
+    } else {
+      useLegacyLibrary.getState().clear();
+    }
+  }
+}
+
+function onSignedOut(): void {
+  libraryService.reset();
+  useAuth.setState({ user: null, profile: null, mergePrompt: [] });
+  queryClient.removeQueries({ queryKey: ["library"] });
+  queryClient.removeQueries({ queryKey: ["profile"] });
+  queryClient.removeQueries({ queryKey: ["auth"] });
+}
+
+/** Liga o listener de sessão do Supabase a este store. */
+export function bootstrapAuth(): void {
+  startSessionListener((event, session) => {
+    if (session && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) {
+      onSignedIn(session).catch(() => {});
+    } else if (event === "SIGNED_OUT") {
+      onSignedOut();
+    } else if (event === "USER_UPDATED" && session) {
+      useAuth.getState().refreshProfile().catch(() => {});
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.identities() });
+    }
+  });
+}
 
 /**
- * Liga o interceptor Bearer do appClient a este store.
- * Chamado uma vez no bootstrap (app/_layout.tsx).
+ * Sincroniza preferências locais → Supabase enquanto houver sessão
+ * (região, serviços de streaming e capa do perfil), com debounce.
+ * A foto de perfil sobe via upload no próprio fluxo de troca (VM).
  */
-export function bootstrapAuth(): void {
-  configureAppAuth({
-    getAccessToken: () => useAuth.getState().accessToken,
-    onAuthError: () => {
-      useAuth
-        .getState()
-        .signOut()
-        .catch(() => {});
-    },
-  });
-}
-
-/** Sincroniza a biblioteca com o backend a cada mudança (debounced). */
-export function bootstrapLibrarySync(): void {
+export function bootstrapProfileSync(): void {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  useLibrary.subscribe((state) => {
-    if (!useAuth.getState().accessToken) return;
+
+  const push = () => {
+    if (hydratingPrefs) return;
+    const userId = getSessionUserId();
+    if (!userId) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
-      libraryApi.push(state.entries).catch(() => {});
+      const prefs = usePreferences.getState();
+      const prof = useProfile.getState();
+      supabase
+        .from("profiles")
+        .update({
+          watch_region: prefs.watchRegion,
+          provider_ids: prefs.myProviderIds,
+          backdrop_path: prof.backdrop?.path ?? null,
+          backdrop_title: prof.backdrop?.title ?? null,
+        })
+        .eq("id", userId)
+        .then(({ error }) => {
+          if (!error) {
+            queryClient.invalidateQueries({ queryKey: queryKeys.profile.me(userId) });
+          }
+        });
     }, 2_000);
-  });
+  };
+
+  usePreferences.subscribe(push);
+  useProfile.subscribe(push);
 }

@@ -8,6 +8,7 @@ import { useTabScrollToTop } from '@/src/stores/tabScroll';
 import { LibraryHeader } from './components/LibraryHeader';
 import { LibraryGrid } from './components/LibraryGrid';
 import { LibraryEmpty } from './components/LibraryEmpty';
+import { LibrarySignedOut } from './components/LibrarySignedOut';
 import { LibrarySegments, type SegmentOption } from './components/LibrarySegments';
 import { LibraryFilterBar } from './components/LibraryFilterBar';
 import { LibraryFiltersSheet } from './components/LibraryFiltersSheet';
@@ -37,6 +38,24 @@ export function LibraryScreen() {
   ];
 
   const filteredToEmpty = vm.hasActiveFilters && vm.counts[vm.segment] > 0;
+
+  // Visitante: empty state com call-to-action no lugar do conteúdo
+  if (!vm.isSignedIn) {
+    return (
+      <View style={{ flex: 1, backgroundColor: palette.bg }}>
+        <StickyHeader scrollY={scrollY} title="Biblioteca" />
+        <Animated.ScrollView
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={{ paddingBottom: 140 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <LibraryHeader totalCount={0} />
+          <LibrarySignedOut />
+        </Animated.ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>

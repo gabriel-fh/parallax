@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useMovieGenres, useTvGenres } from '@/src/data/queries';
-import { useLibrary, type MediaSnapshot } from '@/src/stores/library';
+import { useLibraryEntries, useMovieGenres, useTvGenres } from '@/src/data/queries';
+import type { MediaSnapshot } from '@/src/stores/library';
 import { useHistory } from '@/src/stores/history';
 import type { MediaKind } from '@/src/data/api/types';
 
@@ -24,6 +24,10 @@ export interface LibraryGenreOption {
 }
 
 export interface LibraryViewModel {
+  /** Sem sessão a Biblioteca vira um call-to-action de criar conta. */
+  isSignedIn: boolean;
+  /** Primeira carga da biblioteca remota. */
+  isLoading: boolean;
   segment: LibrarySegment;
   setSegment: (segment: LibrarySegment) => void;
   items: LibraryListItem[];
@@ -49,7 +53,7 @@ export interface LibraryViewModel {
 }
 
 export function useLibraryViewModel(): LibraryViewModel {
-  const entries = useLibrary((s) => s.entries);
+  const { entries, isSignedIn, isLoading } = useLibraryEntries();
   const historyEntries = useHistory((s) => s.entries);
   const clearHistory = useHistory((s) => s.clear);
   const removeFromHistory = useHistory((s) => s.remove);
@@ -153,6 +157,8 @@ export function useLibraryViewModel(): LibraryViewModel {
   }, [items]);
 
   return {
+    isSignedIn,
+    isLoading,
     segment,
     setSegment,
     items,

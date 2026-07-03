@@ -53,6 +53,16 @@ export const queryKeys = {
   collection: {
     detail: (id: number) => ['collection', 'detail', id] as const,
   },
+  // Supabase — biblioteca e perfil do usuário
+  library: {
+    all: (userId: string) => ['library', userId] as const,
+  },
+  profile: {
+    me: (userId: string) => ['profile', 'me', userId] as const,
+    usernameAvailable: (username: string) =>
+      ['profile', 'username-available', username] as const,
+    identities: () => ['auth', 'identities'] as const,
+  },
   company: {
     detail: (id: number) => ['company', 'detail', id] as const,
     alternativeNames: (id: number) => ['company', 'alt-names', id] as const,

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useInfiniteSearchMulti } from '@/src/data/queries';
+import { useInfiniteSearchMulti, useTmdbCacheSync } from '@/src/data/queries';
+import { trendingItemsToUpsertInputs } from '@/src/data/services';
 import { useRecentSearches } from '@/src/stores/recentSearches';
 import type { TrendingItem } from '@/src/data/api/types';
 import { useDebouncedValue } from '@/src/shared/lib';
@@ -51,6 +52,11 @@ export function useSearch() {
       return true;
     });
   }, [result.data]);
+
+  // Regra do UPSERT: resultados exibidos alimentam o cache `media` do
+  // Supabase em background, mantendo os posters das listas atualizados.
+  const cacheItems = useMemo(() => trendingItemsToUpsertInputs(items), [items]);
+  useTmdbCacheSync(cacheItems);
 
   return {
     query,

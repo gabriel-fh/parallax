@@ -1,17 +1,28 @@
 /**
- * Ponto único de acesso aos serviços do backend próprio.
+ * Ponto único de acesso aos serviços do backend (Supabase).
  *
- * Enquanto EXPO_PUBLIC_APP_API_URL não estiver definida, os mocks locais
- * respondem; ao configurá-la, as implementações remotas (appClient) assumem
- * sem nenhuma mudança nas telas/stores.
+ * - `authService`    — Supabase Auth (e-mail/senha, Google OAuth, conexões).
+ * - `profileService` — tabela `profiles` (username, avatar, capa, streaming).
+ * - `libraryService` — listas + cache parcial de mídia (regra do UPSERT).
  */
-import { hasAppApi } from '@/src/data/api/client';
-import { localAuthApi } from './authApi.local';
-import { remoteAuthApi } from './authApi.remote';
-import { localLibraryApi } from './libraryApi.local';
-import { remoteLibraryApi } from './libraryApi.remote';
+export { authService } from './authService';
+export type { SignUpResult } from './authService';
+export { profileService } from './profileService';
+export type { ProfileUpdate } from './profileService';
+export {
+  libraryService,
+  mediaRowToSnapshot,
+  movieSummaryToUpsertInput,
+  snapshotToUpsertInput,
+  trendingItemsToUpsertInputs,
+  tvSummaryToUpsertInput,
+} from './libraryService';
 
-export const authApi = hasAppApi ? remoteAuthApi : localAuthApi;
-export const libraryApi = hasAppApi ? remoteLibraryApi : localLibraryApi;
-
-export type { AppUser, AuthApi, AuthSession, LibrarySyncApi } from './types';
+/** Usuário exibido na UI — derivado de `profiles` + sessão do Supabase. */
+export interface AppUser {
+  id: string;
+  name: string;
+  email: string;
+  username: string | null;
+  avatarUrl: string | null;
+}

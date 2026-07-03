@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { useMovieGenres, useTvGenres } from '@/src/data/queries';
-import { useLibrary, type LibraryEntry } from '@/src/stores/library';
+import { useLibraryEntries, useMovieGenres, useTvGenres } from '@/src/data/queries';
+import { type LibraryEntry } from '@/src/stores/library';
 
 export interface WrappedViewModel {
   hasData: boolean;
@@ -30,7 +30,7 @@ const topOf = <K,>(counts: Map<K, number>): [K, number] | null => {
 
 /** Números da jornada do usuário, derivados da biblioteca local. */
 export function useWrappedViewModel(): WrappedViewModel {
-  const entries = useLibrary((s) => s.entries);
+  const { entries } = useLibraryEntries();
   const movieGenres = useMovieGenres();
   const tvGenres = useTvGenres();
 

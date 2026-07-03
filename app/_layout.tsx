@@ -10,15 +10,16 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
 import { queryClient } from "@/src/data/queryClient";
+import { AuthGateModal } from "@/src/features/profile";
 import { fonts, palette, useAppFonts } from "@/src/shared/theme";
 import { ToastHost } from "@/src/shared/ui";
-import { bootstrapAuth, bootstrapLibrarySync } from "@/src/stores/auth";
+import { bootstrapAuth, bootstrapProfileSync } from "@/src/stores/auth";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-// Liga o token da conta ao appClient e a sincronização da biblioteca (uma vez)
+// Liga a sessão do Supabase ao app e o sync das preferências de perfil (uma vez)
 bootstrapAuth();
-bootstrapLibrarySync();
+bootstrapProfileSync();
 
 const navTheme = {
   ...DarkTheme,
@@ -87,6 +88,7 @@ export default function RootLayout() {
               <Stack.Screen name="discover" />
               <Stack.Screen name="watch-now" />
               <Stack.Screen name="auth" options={{ animation: "slide_from_bottom", presentation: "card" }} />
+              <Stack.Screen name="connections" />
               <Stack.Screen
                 name="profile-backdrop"
                 options={{ animation: "slide_from_bottom", presentation: "card" }}
@@ -95,6 +97,7 @@ export default function RootLayout() {
               <Stack.Screen name="wrapped" options={{ animation: "slide_from_bottom", presentation: "card" }} />
             </Stack>
             <ToastHost />
+            <AuthGateModal />
           </BottomSheetModalProvider>
           <StatusBar style="light" />
         </ThemeProvider>

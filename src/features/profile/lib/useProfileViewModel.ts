@@ -1,8 +1,10 @@
 import type { ProviderItem } from "@/src/data/api/types";
-import { useMovieGenres, useProviderList, useTvGenres } from "@/src/data/queries";
+import { useLibraryEntries, useMovieGenres, useProviderList, useTvGenres } from "@/src/data/queries";
 import type { AppUser } from "@/src/data/services";
+import { profileService } from "@/src/data/services";
+import { getSessionUserId } from "@/src/data/supabase/session";
 import { useAuth } from "@/src/stores/auth";
-import { useLibrary, type LibraryEntry } from "@/src/stores/library";
+import { type LibraryEntry } from "@/src/stores/library";
 import { usePreferences } from "@/src/stores/preferences";
 import { useProfile, type ProfileBackdrop } from "@/src/stores/profile";
 import { toast } from "@/src/stores/toast";
@@ -69,7 +71,7 @@ const TOP_RATED = 3;
 export function useProfileViewModel(): ProfileViewModel {
   const user = useAuth((s) => s.user);
   const signOut = useAuth((s) => s.signOut);
-  const entries = useLibrary((s) => s.entries);
+  const { entries } = useLibraryEntries();
   const avatarUri = useProfile((s) => s.avatarUri);
   const setAvatarUri = useProfile((s) => s.setAvatarUri);
   const backdrop = useProfile((s) => s.backdrop);
@@ -81,10 +83,24 @@ export function useProfileViewModel(): ProfileViewModel {
   const providerList = useProviderList("movie", watchRegion);
 
   const changeAvatar = useCallback(async () => {
-    const uri = await pickAvatarImage();
-    if (uri) {
-      setAvatarUri(uri);
+    const picked = await pickAvatarImage();
+    if (!picked) return;
+    const userId = getSessionUserId();
+    if (!userId) {
+      setAvatarUri(picked.uri);
       toast("Foto de perfil atualizada", "user");
+      return;
+    }
+    try {
+      // Sobe para o Storage do Supabase e persiste a URL pública no profile
+      const url = await profileService.uploadAvatar(userId, picked.base64);
+      await profileService.update(userId, { avatar_url: url });
+      setAvatarUri(url);
+      void useAuth.getState().refreshProfile();
+      toast("Foto de perfil atualizada", "user");
+    } catch (e) {
+      console.warn("[avatar] upload falhou:", e);
+      toast("Não foi possível atualizar a foto", "alert-circle");
     }
   }, [setAvatarUri]);
 

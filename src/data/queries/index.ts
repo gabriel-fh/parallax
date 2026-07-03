@@ -8,3 +8,5 @@ export * from './discover';
 export * from './providers';
 export * from './collection';
 export * from './company';
+export * from './library';
+export * from './profile';

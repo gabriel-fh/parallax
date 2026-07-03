@@ -25,7 +25,8 @@ No test runner is configured. After changing `.env`, restart Metro with `npx exp
 - `EXPO_PUBLIC_API_KEY` — TMDB v3 API key (**required**)
 - `EXPO_PUBLIC_API_URL` — TMDB base, optional, defaults to `https://api.themoviedb.org/3`
 - `EXPO_PUBLIC_IMAGE_BASE_URL` — optional, defaults to `https://image.tmdb.org/t/p`
-- `EXPO_PUBLIC_APP_API_URL` — base for your own backend (auth, lists). Wire it via `configureAppAuth(...)` when you add it.
+- `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` — Supabase backend (auth, listas, perfil). Setup em [supabase/README.md](supabase/README.md).
+- `EXPO_PUBLIC_APP_API_URL` — base for a custom REST backend (legacy `appClient`, unused by default).
 
 ## Architecture
 
@@ -73,10 +74,19 @@ When adding a new screen, follow the same shape. List-style screens (CompanyMovi
 
 `queryClient` has `retry: 2` and `staleTime: 10 min`. Axios already retries transient errors, so app-level retries layer on top — keep `MAX_RETRIES` modest if tuning.
 
+### Backend (Supabase)
+
+- Schema/RLS/RPCs live in `supabase/migrations/` (docs: [supabase/README.md](supabase/README.md)). Client in [src/data/supabase/client.ts](src/data/supabase/client.ts); session mirror in [src/data/supabase/session.ts](src/data/supabase/session.ts) (`useSession`, started once by `bootstrapAuth`).
+- Services in `src/data/services/` — `authService` (e-mail/senha, Google OAuth, conexões), `profileService` (username/avatar/preferências), `libraryService` (listas + cache de mídia via RPC `upsert_media`).
+- Library/profile reads and writes go through React Query hooks in [src/data/queries/library.ts](src/data/queries/library.ts) / [src/data/queries/profile.ts](src/data/queries/profile.ts) (optimistic updates). Never call `supabase` directly from screens.
+- "UPSERT rule": everything Home/Search renders is pushed in background to the `media` cache via `useTmdbCacheSync`; list screens read only from Supabase.
+- Guest actions that need an account open the global auth-gate modal (`useAuthGate`) — `useLibraryActions` already does this.
+- Forms use `react-hook-form` + `zod` (`zodResolver`); account schemas in `features/profile/lib/authSchemas.ts`.
+
 ### State
 
-- Server state → TanStack Query.
-- Client state → Zustand stores in `src/stores/` (e.g. `useBookmark`, `preferences`).
+- Server state (TMDB **and** Supabase) → TanStack Query.
+- Client state → Zustand stores in `src/stores/` (e.g. `preferences`). `stores/library.ts` is legacy — only the one-shot local→Supabase migration reads it.
 - No Redux, no Context for state.
 
 ### Components

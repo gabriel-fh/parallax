@@ -48,6 +48,14 @@ export const EditProfileSheet = forwardRef<AppBottomSheetRef, Props>(
           />
           <View style={styles.divider} />
           {signedIn ? (
+            <SettingsRow
+              icon="link"
+              label="Conexões (formas de entrar)"
+              onPress={run(() => router.push(routes.connections))}
+            />
+          ) : null}
+          {signedIn ? <View style={styles.divider} /> : null}
+          {signedIn ? (
             <SettingsRow icon="log-out" label="Sair da conta" onPress={run(onSignOut)} destructive />
           ) : (
             <SettingsRow

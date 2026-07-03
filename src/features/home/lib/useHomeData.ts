@@ -3,11 +3,18 @@ import {
   useMovieGenres,
   useMovieList,
   usePopularPeople,
+  useTmdbCacheSync,
   useTrendingAll,
   useTvGenres,
   useTvList,
   type TrendingWindow,
 } from '@/src/data/queries';
+import {
+  movieSummaryToUpsertInput,
+  trendingItemsToUpsertInputs,
+  tvSummaryToUpsertInput,
+} from '@/src/data/services';
+import type { UpsertMediaInput } from '@/src/data/supabase/types';
 import { usePreferences, type MediaKindFilter } from '@/src/stores/preferences';
 import { useHistory, type HistoryEntry } from '@/src/stores/history';
 import type { Genre, MovieSummary, PersonSummary, TrendingItem, TvSummary } from '@/src/data/api/types';
@@ -123,6 +130,18 @@ export function useHomeData(): HomeViewModel {
       airingToday.isLoading,
     ],
   );
+
+  // Regra do UPSERT: tudo que a Home exibe é replicado (em background) no
+  // cache `media` do Supabase — as listas leem do banco já com poster atual.
+  const cacheItems = useMemo<UpsertMediaInput[]>(() => {
+    const acc = trendingItemsToUpsertInputs(trendingItems);
+    for (const rail of rails) {
+      for (const movie of rail.movies ?? []) acc.push(movieSummaryToUpsertInput(movie));
+      for (const show of rail.shows ?? []) acc.push(tvSummaryToUpsertInput(show));
+    }
+    return acc;
+  }, [trendingItems, rails]);
+  useTmdbCacheSync(cacheItems);
 
   return {
     mediaKind,

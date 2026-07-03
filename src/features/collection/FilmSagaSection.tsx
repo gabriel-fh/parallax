@@ -126,10 +126,11 @@ export function FilmSagaSection({ collection }: Props) {
                       right: i * STACK_STEP_X,
                       bottom: i * STACK_STEP_Y,
                       zIndex: posterStack.length - i,
-                      transform: [{ rotate: `${rotation}deg` }],
                     }}
                   >
-                    <View style={styles.posterFrame}>
+                    {/* rotate fica no filho: no wrapper, o FadeInDown (layout
+                        animation) sobrescreveria o transform */}
+                    <View style={[styles.posterFrame, { transform: [{ rotate: `${rotation}deg` }] }]}>
                       <Image
                         source={{
                           uri: buildImageUrl(movie.poster_path, "w300") ?? undefined,
