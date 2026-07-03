@@ -1,7 +1,7 @@
 import { Dimensions, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { InlineOverview, ParallaxDetailLayout } from '@/src/features/media';
 import { formatRating, formatVotes, getPlaceholder, useIdParam } from '@/src/shared/lib';
 import { fonts, palette } from '@/src/shared/theme';
@@ -21,7 +21,7 @@ export function CollectionScreen() {
   if (vm.error || !vm.data) return <ErrorState />;
 
   const { data, chronological, aggregates, progress } = vm;
-  const bg = buildImageUrl(data.backdrop_path ?? data.poster_path, 'w780');
+  const bg = buildImageUrl(data.backdrop_path ?? data.poster_path, heroBackdropSize);
   const cachedFromCard = getPlaceholder('collection', id);
 
   const stats: StatGridItem[] = [

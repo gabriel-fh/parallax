@@ -1,7 +1,7 @@
 import { Dimensions } from 'react-native';
 import { router } from 'expo-router';
 
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { ErrorState, LoadingScreen, NavBar } from '@/src/shared/ui';
 import { getPlaceholder, routes, useEpisodeParams } from '@/src/shared/lib';
 import { InlineOverview, ParallaxDetailLayout } from '@/src/features/media';
@@ -33,7 +33,7 @@ export function EpisodeScreen() {
 
   const { tv, season, episode, guests, nav } = vm;
 
-  const still = buildImageUrl(episode.still_path ?? tv?.backdrop_path, 'w780');
+  const still = buildImageUrl(episode.still_path ?? tv?.backdrop_path, heroBackdropSize);
   const crumb = `${tv?.name ?? ''}  ·  ${season?.name ?? `Temporada ${seasonNumber}`}`;
   const placeholders = getPlaceholder('episode', `${tvId}-${seasonNumber}-${episodeNumber}`);
 

@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { Feather } from '@expo/vector-icons';
 
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import {
   formatRating,
   formatYear,
@@ -40,8 +40,8 @@ function MediaSummaryRowImpl({ kind, item, eyebrow }: Props) {
     rememberPlaceholder(kind, item.id, [backdropSmall, poster]);
     prefetchImages([
       backdropSmall,
-      buildImageUrl(item.backdrop_path, 'w780'),
-      buildImageUrl(item.poster_path, 'w780'),
+      buildImageUrl(item.backdrop_path, heroBackdropSize),
+      buildImageUrl(item.poster_path, 'w500'),
     ]);
     router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id));
   };

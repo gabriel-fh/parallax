@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
 import type { TrendingItem } from '@/src/data/api/types';
 
@@ -17,7 +17,7 @@ export function SearchPersonRow({ item }: Props) {
 
   const onPress = () => {
     rememberPlaceholder('person', item.id, photo);
-    prefetchImages([buildImageUrl(item.profile_path, 'w780')]);
+    prefetchImages([buildImageUrl(item.profile_path, heroBackdropSize)]);
     router.push(routes.person(item.id));
   };
 

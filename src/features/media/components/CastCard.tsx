@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { fonts, palette, radii } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import {
   clamp,
   getInitials,
@@ -32,7 +32,7 @@ export function CastCard({ id, name, role, profilePath, size = 110 }: Props) {
 
   const onPress = () => {
     rememberPlaceholder('person', id, photo);
-    prefetchImages([buildImageUrl(profilePath, 'w780')]);
+    prefetchImages([buildImageUrl(profilePath, heroBackdropSize)]);
     router.push(routes.person(id));
   };
 

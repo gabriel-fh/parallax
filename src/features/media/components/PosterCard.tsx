@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { palette, radii } from '@/src/shared/theme';
 import { Text, RatingBadge, MetaDot } from '@/src/shared/ui';
 import { formatYear, prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import type { MediaKind } from '@/src/data/api/types';
 
 interface Props {
@@ -50,7 +50,7 @@ export function PosterCard({
 
   const onPress = () => {
     rememberPlaceholder(kind, id, [backdropSmall, poster]);
-    prefetchImages([backdropSmall, buildImageUrl(backdropPath, 'w780'), buildImageUrl(posterPath, 'w780')]);
+    prefetchImages([backdropSmall, buildImageUrl(backdropPath, heroBackdropSize), buildImageUrl(posterPath, 'w500')]);
     router.push(kind === 'tv' ? routes.tv(id) : routes.movie(id));
   };
 

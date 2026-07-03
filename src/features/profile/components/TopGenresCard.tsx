@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { palette, radii, spacing } from '@/src/shared/theme';
+
+import { fonts, palette, radii, spacing } from '@/src/shared/theme';
 import { Section, Text } from '@/src/shared/ui';
 import type { TopGenre } from '../lib/useProfileViewModel';
 
@@ -7,53 +8,91 @@ interface Props {
   genres: TopGenre[];
 }
 
-/** Gêneros mais presentes entre assistidos e favoritos do usuário. */
+/** Opacidades decrescentes — do gênero mais presente ao menos. */
+const SEGMENT_OPACITY = [1, 0.55, 0.32, 0.18];
+
+/** Distribuição dos gêneros do usuário: barra única segmentada + legenda. */
 export function TopGenresCard({ genres }: Props) {
   if (genres.length === 0) return null;
-  const max = genres[0].count;
+  const total = genres.reduce((sum, g) => sum + g.count, 0);
 
   return (
     <Section title="Seus gêneros">
-      <View style={styles.list}>
-        {genres.map((genre) => (
-          <View key={genre.name} style={styles.row}>
-            <Text variant="caption" style={{ color: palette.text, width: 110 }} numberOfLines={1}>
-              {genre.name}
-            </Text>
-            <View style={styles.track}>
-              {/* largura proporcional ao gênero mais frequente — valor dinâmico */}
-              <View style={[styles.fill, { width: `${(genre.count / max) * 100}%` }]} />
+      <View style={styles.card}>
+        <View style={styles.bar}>
+          {genres.map((genre, i) => (
+            <View
+              key={genre.name}
+              style={[
+                styles.segment,
+                {
+                  flex: genre.count,
+                  backgroundColor: palette.text,
+                  opacity: SEGMENT_OPACITY[i] ?? 0.12,
+                },
+              ]}
+            />
+          ))}
+        </View>
+
+        <View style={styles.legend}>
+          {genres.map((genre, i) => (
+            <View key={genre.name} style={styles.legendRow}>
+              <View
+                style={[
+                  styles.dot,
+                  { backgroundColor: palette.text, opacity: SEGMENT_OPACITY[i] ?? 0.12 },
+                ]}
+              />
+              <Text variant="caption" style={{ flex: 1, color: palette.text }} numberOfLines={1}>
+                {genre.name}
+              </Text>
+              <Text style={styles.percent}>{Math.round((genre.count / total) * 100)}%</Text>
             </View>
-            <Text variant="monoSmall" style={{ width: 24, textAlign: 'right' }}>
-              {genre.count}
-            </Text>
-          </View>
-        ))}
+          ))}
+        </View>
       </View>
     </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
+  card: {
     marginHorizontal: spacing.screen,
-    gap: spacing.row,
+    padding: spacing.row + 2,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.card,
   },
-  row: {
+  bar: {
+    flexDirection: 'row',
+    height: 10,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+    gap: 3,
+  },
+  segment: {
+    borderRadius: radii.pill,
+  },
+  legend: {
+    marginTop: spacing.row,
+    gap: spacing.gap + 2,
+  },
+  legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.row,
+    gap: spacing.gap + 2,
   },
-  track: {
-    flex: 1,
-    height: 6,
+  dot: {
+    width: 8,
+    height: 8,
     borderRadius: radii.pill,
-    backgroundColor: palette.card,
-    overflow: 'hidden',
   },
-  fill: {
-    height: '100%',
-    borderRadius: radii.pill,
-    backgroundColor: palette.textSecondary,
+  percent: {
+    fontFamily: fonts.mono,
+    fontSize: 11,
+    lineHeight: 14,
+    color: palette.textSecondary,
   },
 });

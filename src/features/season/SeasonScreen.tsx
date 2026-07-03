@@ -1,7 +1,7 @@
 import { Dimensions } from 'react-native';
 import { router } from 'expo-router';
 
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { ErrorState, LoadingScreen, NavBar } from '@/src/shared/ui';
 import { getPlaceholder, routes, useSeasonParams } from '@/src/shared/lib';
 import { InlineOverview, ParallaxDetailLayout } from '@/src/features/media';
@@ -26,7 +26,7 @@ export function SeasonScreen() {
 
   const heroImg = buildImageUrl(
     season.poster_path ?? tv?.backdrop_path ?? tv?.poster_path,
-    'w780',
+    heroBackdropSize,
   );
   const placeholders = getPlaceholder('season', `${tvId}-${season.season_number}`);
 

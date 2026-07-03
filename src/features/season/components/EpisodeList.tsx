@@ -4,7 +4,7 @@ import { fonts, palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { EpisodeCard } from '@/src/features/media';
 import { padTwo, prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import type { EpisodeSummary } from '@/src/data/api/types';
 
 interface Props {
@@ -21,7 +21,7 @@ export function EpisodeList({ tvId, seasonNumber, episodes }: Props) {
       `${tvId}-${seasonNumber}-${ep.episode_number}`,
       small,
     );
-    prefetchImages([small, buildImageUrl(ep.still_path, 'w780')]);
+    prefetchImages([small, buildImageUrl(ep.still_path, heroBackdropSize)]);
     router.push(routes.episode(tvId, seasonNumber, ep.episode_number));
   };
 

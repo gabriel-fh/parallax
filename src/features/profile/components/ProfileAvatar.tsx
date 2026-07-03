@@ -10,12 +10,13 @@ interface Props {
   uri: string | null;
   name: string;
   size?: number;
+  borderWidth?: number;
   /** Quando presente, mostra o badge de câmera e permite trocar a foto. */
   onPress?: () => void;
 }
 
 /** Avatar do usuário — foto do aparelho ou iniciais. */
-export function ProfileAvatar({ uri, name, size = 88, onPress }: Props) {
+export function ProfileAvatar({ uri, name, size = 88, borderWidth = 2, onPress }: Props) {
   const content = uri ? (
     <Image source={{ uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
   ) : (
@@ -30,7 +31,7 @@ export function ProfileAvatar({ uri, name, size = 88, onPress }: Props) {
       accessibilityLabel={onPress ? 'Trocar foto de perfil' : `Foto de ${name}`}
       style={{ width: size, height: size }}
     >
-      <View style={[styles.frame, { borderRadius: size / 2 }]}>{content}</View>
+      <View style={[styles.frame, { borderRadius: size / 2, borderWidth }]}>{content}</View>
       {onPress ? (
         <View style={styles.badge}>
           <Feather name="camera" size={11} color={palette.bg} />
@@ -46,7 +47,6 @@ const styles = StyleSheet.create({
     height: '100%',
     overflow: 'hidden',
     backgroundColor: palette.cardRaised,
-    borderWidth: 2,
     borderColor: palette.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',

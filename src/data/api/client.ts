@@ -1,3 +1,4 @@
+import { Dimensions, PixelRatio } from 'react-native';
 import axios from 'axios';
 import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
@@ -222,7 +223,16 @@ export type ImageSize =
   | 'w342'
   | 'w500'
   | 'w780'
+  | 'w1280'
   | 'original';
+
+/**
+ * Tamanho de backdrop para heros em largura total, conforme a densidade da
+ * tela: em aparelhos modernos (≥ ~780px físicos) o w780 sofre upscale e fica
+ * borrado — sobe para w1280.
+ */
+export const heroBackdropSize: ImageSize =
+  Dimensions.get('window').width * PixelRatio.get() > 780 ? 'w1280' : 'w780';
 
 export function buildImageUrl(
   path: string | null | undefined,

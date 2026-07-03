@@ -83,7 +83,7 @@ export function ProfileStickyBar({ scrollY, name, avatarUri, backdropUrl, right 
 
       <View style={styles.row} pointerEvents="box-none">
         <Animated.View style={[styles.identity, identityStyle]} pointerEvents="none">
-          <ProfileAvatar uri={avatarUri} name={name} size={28} />
+          <ProfileAvatar uri={avatarUri} name={name} size={36} borderWidth={1} />
           <Text numberOfLines={1} style={styles.name}>
             {name}
           </Text>

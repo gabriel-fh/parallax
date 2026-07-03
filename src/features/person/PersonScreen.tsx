@@ -1,7 +1,7 @@
 import { Dimensions, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { palette } from '@/src/shared/theme';
 import { ErrorState, ExternalLinksGroup, LoadingScreen, Section } from '@/src/shared/ui';
 import { FactsTable, GallerySection, ParallaxDetailLayout, PosterRail } from '@/src/features/media';
@@ -31,7 +31,7 @@ export function PersonScreen() {
 
   const { data, movies, shows, age, externalLinks } = vm;
 
-  const photo = buildImageUrl(data.profile_path, 'w780');
+  const photo = buildImageUrl(data.profile_path, heroBackdropSize);
   const placeholders = getPlaceholder('person', data.id);
 
   return (

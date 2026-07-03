@@ -8,7 +8,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { fonts, palette, radii } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { routes } from '@/src/shared/lib';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { useCollection } from '@/src/data/queries';
 import type { BelongsToCollection } from '@/src/data/api/types';
 
@@ -31,7 +31,7 @@ export function CollectionBanner({ collection }: Props) {
     .filter((p) => p.poster_path)
     .slice(0, 3);
 
-  const bg = buildImageUrl(collection.backdrop_path ?? collection.poster_path, 'w780');
+  const bg = buildImageUrl(collection.backdrop_path ?? collection.poster_path, heroBackdropSize);
 
   return (
     <Animated.View

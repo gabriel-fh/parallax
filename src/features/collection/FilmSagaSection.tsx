@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
-import { buildImageUrl } from "@/src/data/api/client";
+import { buildImageUrl, heroBackdropSize } from "@/src/data/api/client";
 import type { BelongsToCollection } from "@/src/data/api/types";
 import { useCollection } from "@/src/data/queries";
 import { prefetchImages, rememberPlaceholder, routes } from "@/src/shared/lib";
@@ -40,8 +40,8 @@ export function FilmSagaSection({ collection }: Props) {
     rememberPlaceholder("collection", collection.id, [backdropSmall, posterSmall]);
     prefetchImages([
       backdropSmall,
-      buildImageUrl(collection.backdrop_path, "w780"),
-      buildImageUrl(collection.poster_path, "w780"),
+      buildImageUrl(collection.backdrop_path, heroBackdropSize),
+      buildImageUrl(collection.poster_path, heroBackdropSize),
     ]);
     router.push(routes.collection(collection.id));
   };

@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { palette } from '@/src/shared/theme';
 import { MetaDot, RatingBadge, Text } from '@/src/shared/ui';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { formatYear, prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
 import type { TrendingItem } from '@/src/data/api/types';
 
@@ -23,8 +23,8 @@ export function SearchMediaRow({ item }: Props) {
     rememberPlaceholder(kind, item.id, [backdropSmall, poster]);
     prefetchImages([
       backdropSmall,
-      buildImageUrl(item.backdrop_path, 'w780'),
-      buildImageUrl(item.poster_path, 'w780'),
+      buildImageUrl(item.backdrop_path, heroBackdropSize),
+      buildImageUrl(item.poster_path, 'w500'),
     ]);
     router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id));
   };

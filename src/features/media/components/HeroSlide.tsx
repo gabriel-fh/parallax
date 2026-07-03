@@ -14,7 +14,7 @@ import Animated, {
 import { fonts, palette } from '@/src/shared/theme';
 import { Text } from '@/src/shared/ui';
 import { prefetchImages, rememberPlaceholder, routes } from '@/src/shared/lib';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import type { TrendingItem } from '@/src/data/api/types';
 
 interface Props {
@@ -55,13 +55,13 @@ export function HeroSlide({
     ],
   }));
 
-  const photo = buildImageUrl(item.poster_path ?? item.backdrop_path, 'w780');
+  const photo = buildImageUrl(item.poster_path ?? item.backdrop_path, heroBackdropSize);
 
   const onPress = () => {
     const kind = item.media_type === 'tv' ? 'tv' : 'movie';
     const backdropSmall = buildImageUrl(item.backdrop_path, 'w300');
     rememberPlaceholder(kind, item.id, [backdropSmall, photo]);
-    prefetchImages([backdropSmall, buildImageUrl(item.backdrop_path, 'w780')]);
+    prefetchImages([backdropSmall, buildImageUrl(item.backdrop_path, heroBackdropSize)]);
     router.push(kind === 'tv' ? routes.tv(item.id) : routes.movie(item.id));
   };
   const title = item.title ?? item.name ?? '';

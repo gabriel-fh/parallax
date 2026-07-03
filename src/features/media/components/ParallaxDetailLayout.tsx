@@ -118,7 +118,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fonts, palette, radii } from '@/src/shared/theme';
 import { BackButton, Crumb, IconButton, MetaDot, RatingBadge, Stat, Text } from '@/src/shared/ui';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { formatYear, getPlaceholder, resolveHeroImage } from '@/src/shared/lib';
 import { useLibraryActions } from '@/src/stores/useLibraryActions';
 import type { MediaSnapshot } from '@/src/stores/library';
@@ -207,7 +207,7 @@ export function ParallaxDetailLayout({
   const STICKY_H = STICKY_CONTENT_H + insets.top;
 
   // Resolve image source: direct URL takes priority over path-based
-  const bg = imageUrl ?? buildImageUrl(backdropPath ?? posterPath, 'w780');
+  const bg = imageUrl ?? buildImageUrl(backdropPath ?? posterPath, heroBackdropSize);
   const HERO_H = heroHeight ?? DEFAULT_BACKDROP_HEIGHT;
   const PAR_EXTRA = Math.ceil(HERO_H * PARALLAX_FACTOR);
 

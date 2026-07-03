@@ -13,7 +13,7 @@ import {
   rememberPlaceholder,
   routes,
 } from '@/src/shared/lib';
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import type { MovieSummary } from '@/src/data/api/types';
 
 interface Props {
@@ -33,8 +33,8 @@ export function CollectionChapter({ index, movie, watched, onToggleWatched }: Pr
     rememberPlaceholder('movie', movie.id, [backdropSmall, poster]);
     prefetchImages([
       backdropSmall,
-      buildImageUrl(movie.backdrop_path, 'w780'),
-      buildImageUrl(movie.poster_path, 'w780'),
+      buildImageUrl(movie.backdrop_path, heroBackdropSize),
+      buildImageUrl(movie.poster_path, 'w500'),
     ]);
     router.push(routes.movie(movie.id));
   };

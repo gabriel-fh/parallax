@@ -1,17 +1,23 @@
 import { useCallback, useMemo } from 'react';
-import { useMovieGenres, useTvGenres } from '@/src/data/queries';
+import { useMovieGenres, useProviderList, useTvGenres } from '@/src/data/queries';
 import { useAuth } from '@/src/stores/auth';
 import { useLibrary, type LibraryEntry } from '@/src/stores/library';
 import { usePreferences } from '@/src/stores/preferences';
 import { useProfile, type ProfileBackdrop } from '@/src/stores/profile';
 import { toast } from '@/src/stores/toast';
 import type { AppUser } from '@/src/data/services';
-import type { StatGridItem } from '@/src/shared/ui';
+import type { ProviderItem } from '@/src/data/api/types';
 import { pickAvatarImage } from './pickAvatarImage';
 
 export interface TopGenre {
   name: string;
   count: number;
+}
+
+export interface ProfileStat {
+  icon: 'check-circle' | 'clock' | 'heart' | 'bookmark';
+  label: string;
+  value: string;
 }
 
 export interface ProfileViewModel {
@@ -22,12 +28,16 @@ export interface ProfileViewModel {
   backdrop: ProfileBackdrop | null;
   changeAvatar: () => Promise<void>;
   signOut: () => void;
-  stats: StatGridItem[];
+  stats: ProfileStat[];
   topGenres: TopGenre[];
   /** Últimos títulos marcados como assistidos. */
   recentWatched: LibraryEntry[];
-  servicesCount: number;
-  watchRegion: string;
+  /** Próximos da lista "quero ver". */
+  watchlist: LibraryEntry[];
+  /** Melhores notas dadas pelo usuário. */
+  topRated: LibraryEntry[];
+  /** Serviços que o usuário assina (com logo). */
+  myProviders: ProviderItem[];
   /** Há dados suficientes para a Retrospectiva. */
   hasWrappedData: boolean;
 }
@@ -40,7 +50,8 @@ const formatHours = (minutes: number) => {
 };
 
 const TOP_GENRES = 4;
-const RECENT_WATCHED = 12;
+const RAIL_LIMIT = 12;
+const TOP_RATED = 3;
 
 export function useProfileViewModel(): ProfileViewModel {
   const user = useAuth((s) => s.user);
@@ -49,11 +60,12 @@ export function useProfileViewModel(): ProfileViewModel {
   const avatarUri = useProfile((s) => s.avatarUri);
   const setAvatarUri = useProfile((s) => s.setAvatarUri);
   const backdrop = useProfile((s) => s.backdrop);
-  const servicesCount = usePreferences((s) => s.myProviderIds.length);
+  const myProviderIds = usePreferences((s) => s.myProviderIds);
   const watchRegion = usePreferences((s) => s.watchRegion);
 
   const movieGenres = useMovieGenres();
   const tvGenres = useTvGenres();
+  const providerList = useProviderList('movie', watchRegion);
 
   const changeAvatar = useCallback(async () => {
     const uri = await pickAvatarImage();
@@ -63,14 +75,14 @@ export function useProfileViewModel(): ProfileViewModel {
     }
   }, [setAvatarUri]);
 
-  const stats = useMemo<StatGridItem[]>(() => {
+  const stats = useMemo<ProfileStat[]>(() => {
     const watched = entries.filter((e) => e.watched);
     const minutes = watched.reduce((sum, e) => sum + (e.snapshot.runtimeMinutes ?? 0), 0);
     return [
-      { label: 'Assistidos', value: String(watched.length) },
-      { label: 'Tempo de tela', value: formatHours(minutes) },
-      { label: 'Favoritos', value: String(entries.filter((e) => e.favorite).length) },
-      { label: 'Quero ver', value: String(entries.filter((e) => e.watchlist).length) },
+      { icon: 'check-circle', label: 'Assistidos', value: String(watched.length) },
+      { icon: 'clock', label: 'Tempo de tela', value: formatHours(minutes) },
+      { icon: 'heart', label: 'Favoritos', value: String(entries.filter((e) => e.favorite).length) },
+      { icon: 'bookmark', label: 'Quero ver', value: String(entries.filter((e) => e.watchlist).length) },
     ];
   }, [entries]);
 
@@ -99,8 +111,35 @@ export function useProfileViewModel(): ProfileViewModel {
       entries
         .filter((e) => e.watched)
         .sort((a, b) => (b.watchedAt ?? b.addedAt) - (a.watchedAt ?? a.addedAt))
-        .slice(0, RECENT_WATCHED),
+        .slice(0, RAIL_LIMIT),
     [entries],
+  );
+
+  const watchlist = useMemo(
+    () =>
+      entries
+        .filter((e) => e.watchlist)
+        .sort((a, b) => b.addedAt - a.addedAt)
+        .slice(0, RAIL_LIMIT),
+    [entries],
+  );
+
+  const topRated = useMemo(
+    () =>
+      entries
+        .filter((e) => e.watched && e.rating !== undefined)
+        .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+        .slice(0, TOP_RATED),
+    [entries],
+  );
+
+  const myProviders = useMemo(
+    () =>
+      (providerList.data?.results ?? [])
+        .filter((p) => myProviderIds.includes(p.provider_id))
+        .slice()
+        .sort((a, b) => a.display_priority - b.display_priority),
+    [providerList.data, myProviderIds],
   );
 
   return {
@@ -114,8 +153,9 @@ export function useProfileViewModel(): ProfileViewModel {
     stats,
     topGenres,
     recentWatched,
-    servicesCount,
-    watchRegion,
+    watchlist,
+    topRated,
+    myProviders,
     hasWrappedData: entries.some((e) => e.watched),
   };
 }

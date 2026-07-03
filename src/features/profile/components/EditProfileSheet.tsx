@@ -9,40 +9,53 @@ import { routes } from '@/src/shared/lib';
 import { SettingsRow } from './SettingsRow';
 
 interface Props {
+  signedIn: boolean;
   onChangeAvatar: () => void;
+  onSignOut: () => void;
 }
 
-/** Opções de edição do perfil — aberto pela engrenagem do header. */
+/** Configurações do perfil — aberto pela engrenagem do header. */
 export const EditProfileSheet = forwardRef<AppBottomSheetRef, Props>(
-  function EditProfileSheet({ onChangeAvatar }, ref) {
+  function EditProfileSheet({ signedIn, onChangeAvatar, onSignOut }, ref) {
     const dismiss = () =>
       (ref as React.RefObject<AppBottomSheetRef | null>)?.current?.dismiss();
+
+    const run = (action: () => void) => () => {
+      dismiss();
+      action();
+    };
 
     return (
       <AppBottomSheet ref={ref}>
         <Text variant="overline">PERFIL</Text>
         <Text variant="h2" style={{ marginTop: 6 }}>
-          Editar perfil
+          Configurações
         </Text>
 
         <View style={styles.card}>
-          <SettingsRow
-            icon="camera"
-            label="Trocar foto de perfil"
-            onPress={() => {
-              dismiss();
-              onChangeAvatar();
-            }}
-          />
+          <SettingsRow icon="camera" label="Trocar foto de perfil" onPress={run(onChangeAvatar)} />
           <View style={styles.divider} />
           <SettingsRow
             icon="image"
             label="Trocar capa"
-            onPress={() => {
-              dismiss();
-              router.push(routes.profileBackdrop);
-            }}
+            onPress={run(() => router.push(routes.profileBackdrop))}
           />
+          <View style={styles.divider} />
+          <SettingsRow
+            icon="tv"
+            label="Meus serviços"
+            onPress={run(() => router.push(routes.services))}
+          />
+          <View style={styles.divider} />
+          {signedIn ? (
+            <SettingsRow icon="log-out" label="Sair da conta" onPress={run(onSignOut)} destructive />
+          ) : (
+            <SettingsRow
+              icon="user"
+              label="Entrar ou criar conta"
+              onPress={run(() => router.push(routes.auth))}
+            />
+          )}
         </View>
       </AppBottomSheet>
     );

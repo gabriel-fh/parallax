@@ -8,19 +8,22 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { buildImageUrl } from '@/src/data/api/client';
+import { buildImageUrl, heroBackdropSize } from '@/src/data/api/client';
 import { routes } from '@/src/shared/lib';
 import { palette, radii, spacing } from '@/src/shared/theme';
-import { IconButton, StatBar, Text, type AppBottomSheetRef } from '@/src/shared/ui';
+import { IconButton, Text, type AppBottomSheetRef } from '@/src/shared/ui';
 
 import { ProfileHero } from './components/ProfileHero';
 import { ProfileStickyBar } from './components/ProfileStickyBar';
 import { ProfileAvatar } from './components/ProfileAvatar';
+import { ProfileStatsGrid } from './components/ProfileStatsGrid';
 import { EditProfileSheet } from './components/EditProfileSheet';
 import { WrappedBanner } from './components/WrappedBanner';
 import { TopGenresCard } from './components/TopGenresCard';
 import { RecentWatchedRail } from './components/RecentWatchedRail';
-import { SettingsRow } from './components/SettingsRow';
+import { WatchlistRail } from './components/WatchlistRail';
+import { TopRatedList } from './components/TopRatedList';
+import { ServicesSummaryRow } from './components/ServicesSummaryRow';
 import { useProfileViewModel } from './lib/useProfileViewModel';
 
 const AVATAR_OVERLAP = 44;
@@ -34,7 +37,7 @@ export function ProfileScreen() {
     scrollY.value = e.contentOffset.y;
   });
 
-  const backdropUrl = buildImageUrl(vm.backdrop?.path, 'w780');
+  const backdropUrl = buildImageUrl(vm.backdrop?.path, heroBackdropSize);
 
   return (
     <View style={styles.root}>
@@ -49,7 +52,7 @@ export function ProfileScreen() {
             iconSize={16}
             variant="translucent"
             onPress={() => editSheet.current?.present()}
-            accessibilityLabel="Editar perfil"
+            accessibilityLabel="Configurações do perfil"
           />
         }
       />
@@ -96,55 +99,28 @@ export function ProfileScreen() {
           </View>
         </Animated.View>
 
-        <View style={{ marginTop: spacing.block }}>
-          <StatBar items={vm.stats} withDividers />
-        </View>
-
-        {vm.hasWrappedData ? <WrappedBanner /> : null}
-
-        <TopGenresCard genres={vm.topGenres} />
+        <Animated.View entering={FadeInDown.delay(140).duration(420)} style={{ marginTop: spacing.block }}>
+          <ProfileStatsGrid stats={vm.stats} />
+          {vm.hasWrappedData ? <WrappedBanner /> : null}
+        </Animated.View>
 
         <RecentWatchedRail entries={vm.recentWatched} />
 
-        {/* Configurações */}
-        <View style={styles.settingsBlock}>
-          <Text variant="overline" style={{ paddingHorizontal: spacing.gap }}>
-            CONFIGURAÇÕES
-          </Text>
-          <View style={styles.settingsCard}>
-            <SettingsRow
-              icon="tv"
-              label="Meus serviços"
-              value={
-                vm.servicesCount > 0
-                  ? `${vm.servicesCount} ${vm.servicesCount === 1 ? 'serviço' : 'serviços'}`
-                  : 'Configurar'
-              }
-              onPress={() => router.push(routes.services)}
-            />
-            <View style={styles.divider} />
-            <SettingsRow
-              icon="image"
-              label="Capa do perfil"
-              value={vm.backdrop ? vm.backdrop.title : 'Escolher'}
-              onPress={() => router.push(routes.profileBackdrop)}
-            />
-            <View style={styles.divider} />
-            {vm.user ? (
-              <SettingsRow icon="log-out" label="Sair da conta" onPress={vm.signOut} destructive />
-            ) : (
-              <SettingsRow
-                icon="user"
-                label="Conta"
-                value="Entrar"
-                onPress={() => router.push(routes.auth)}
-              />
-            )}
-          </View>
-        </View>
+        <WatchlistRail entries={vm.watchlist} />
+
+        <TopRatedList entries={vm.topRated} />
+
+        <TopGenresCard genres={vm.topGenres} />
+
+        <ServicesSummaryRow providers={vm.myProviders} />
       </Animated.ScrollView>
 
-      <EditProfileSheet ref={editSheet} onChangeAvatar={vm.changeAvatar} />
+      <EditProfileSheet
+        ref={editSheet}
+        signedIn={!!vm.user}
+        onChangeAvatar={vm.changeAvatar}
+        onSignOut={vm.signOut}
+      />
     </View>
   );
 }
@@ -172,22 +148,5 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: radii.pill,
     marginTop: 8,
-  },
-  settingsBlock: {
-    marginTop: spacing.section,
-    paddingHorizontal: spacing.screen,
-    gap: 10,
-  },
-  settingsCard: {
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.card,
-    overflow: 'hidden',
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: palette.border,
-    marginLeft: 60,
   },
 });
