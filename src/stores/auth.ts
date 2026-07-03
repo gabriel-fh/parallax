@@ -4,7 +4,6 @@ import { appStorage } from "@/src/shared/lib/storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useLibrary, type LibraryEntry } from "./library";
-import { useProfile } from "./profile";
 
 interface AuthState {
   user: AppUser | null;
