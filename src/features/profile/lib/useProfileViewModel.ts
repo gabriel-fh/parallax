@@ -1,13 +1,13 @@
-import { useCallback, useMemo } from 'react';
-import { useMovieGenres, useProviderList, useTvGenres } from '@/src/data/queries';
-import { useAuth } from '@/src/stores/auth';
-import { useLibrary, type LibraryEntry } from '@/src/stores/library';
-import { usePreferences } from '@/src/stores/preferences';
-import { useProfile, type ProfileBackdrop } from '@/src/stores/profile';
-import { toast } from '@/src/stores/toast';
-import type { AppUser } from '@/src/data/services';
-import type { ProviderItem } from '@/src/data/api/types';
-import { pickAvatarImage } from './pickAvatarImage';
+import type { ProviderItem } from "@/src/data/api/types";
+import { useMovieGenres, useProviderList, useTvGenres } from "@/src/data/queries";
+import type { AppUser } from "@/src/data/services";
+import { useAuth } from "@/src/stores/auth";
+import { useLibrary, type LibraryEntry } from "@/src/stores/library";
+import { usePreferences } from "@/src/stores/preferences";
+import { useProfile, type ProfileBackdrop } from "@/src/stores/profile";
+import { toast } from "@/src/stores/toast";
+import { useCallback, useMemo } from "react";
+import { pickAvatarImage } from "./pickAvatarImage";
 
 export interface TopGenre {
   name: string;
@@ -21,13 +21,14 @@ export interface WatchPace {
 }
 
 export interface ProfileStat {
-  icon: 'check-circle' | 'clock' | 'heart' | 'bookmark';
+  icon: "check-circle" | "clock" | "heart" | "bookmark";
   label: string;
   value: string;
 }
 
 export interface ProfileViewModel {
   user: AppUser | null;
+  isSignedIn: boolean;
   displayName: string;
   email: string | null;
   avatarUri: string | null;
@@ -55,7 +56,7 @@ export interface ProfileViewModel {
 }
 
 const formatHours = (minutes: number) => {
-  if (minutes <= 0) return '0h';
+  if (minutes <= 0) return "0h";
   const hours = minutes / 60;
   if (hours >= 100) return `${Math.round(hours)}h`;
   return `${hours.toFixed(hours >= 10 ? 0 : 1)}h`;
@@ -77,13 +78,13 @@ export function useProfileViewModel(): ProfileViewModel {
 
   const movieGenres = useMovieGenres();
   const tvGenres = useTvGenres();
-  const providerList = useProviderList('movie', watchRegion);
+  const providerList = useProviderList("movie", watchRegion);
 
   const changeAvatar = useCallback(async () => {
     const uri = await pickAvatarImage();
     if (uri) {
       setAvatarUri(uri);
-      toast('Foto de perfil atualizada', 'user');
+      toast("Foto de perfil atualizada", "user");
     }
   }, [setAvatarUri]);
 
@@ -91,10 +92,10 @@ export function useProfileViewModel(): ProfileViewModel {
     const watched = entries.filter((e) => e.watched);
     const minutes = watched.reduce((sum, e) => sum + (e.snapshot.runtimeMinutes ?? 0), 0);
     return [
-      { icon: 'check-circle', label: 'Assistidos', value: String(watched.length) },
-      { icon: 'clock', label: 'Tempo de tela', value: formatHours(minutes) },
-      { icon: 'heart', label: 'Favoritos', value: String(entries.filter((e) => e.favorite).length) },
-      { icon: 'bookmark', label: 'Quero ver', value: String(entries.filter((e) => e.watchlist).length) },
+      { icon: "check-circle", label: "Assistidos", value: String(watched.length) },
+      { icon: "clock", label: "Tempo de tela", value: formatHours(minutes) },
+      { icon: "heart", label: "Favoritos", value: String(entries.filter((e) => e.favorite).length) },
+      { icon: "bookmark", label: "Quero ver", value: String(entries.filter((e) => e.watchlist).length) },
     ];
   }, [entries]);
 
@@ -178,7 +179,8 @@ export function useProfileViewModel(): ProfileViewModel {
 
   return {
     user,
-    displayName: user?.name ?? 'Visitante',
+    isSignedIn: !!user,
+    displayName: user?.name ?? "Visitante",
     email: user?.email ?? null,
     avatarUri,
     backdrop,
@@ -187,8 +189,7 @@ export function useProfileViewModel(): ProfileViewModel {
     stats,
     topGenres,
     pace,
-    wrappedBackdropPath:
-      recentWatched.find((e) => e.snapshot.backdropPath)?.snapshot.backdropPath ?? null,
+    wrappedBackdropPath: recentWatched.find((e) => e.snapshot.backdropPath)?.snapshot.backdropPath ?? null,
     watchedCount: entries.filter((e) => e.watched).length,
     recentWatched,
     watchlist,
