@@ -10,7 +10,12 @@ import { queryClient, queryKeys } from "@/src/data/queryClient";
 import type { AppUser } from "@/src/data/services";
 import { authService, libraryService, profileService } from "@/src/data/services";
 import { supabase } from "@/src/data/supabase/client";
-import { getSessionUserId, startSessionListener, useSession } from "@/src/data/supabase/session";
+import {
+  clearLocalSession,
+  getSessionUserId,
+  startSessionListener,
+  useSession,
+} from "@/src/data/supabase/session";
 import type { ProfileRow } from "@/src/data/supabase/types";
 import type { Session } from "@supabase/supabase-js";
 import { create } from "zustand";
@@ -67,8 +72,24 @@ export const useAuth = create<AuthState>()((set, get) => ({
   },
 
   signOut: async () => {
-    await authService.signOut().catch(() => {});
-    // onAuthStateChange cuida da limpeza de estado
+    try {
+      // Timeout de segurança: um fetch pendurado não pode deixar o botão
+      // "Sair" morto — depois de 8s cai no fallback local.
+      await Promise.race([
+        authService.signOut(),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("sign-out excedeu 8s")), 8_000),
+        ),
+      ]);
+      // onAuthStateChange (SIGNED_OUT) cuida da limpeza de estado
+    } catch (e) {
+      // Se a revogação no servidor falha, o supabase-js mantém a sessão
+      // local e o SIGNED_OUT nunca dispara — o botão "Sair" ficava morto.
+      // Encerra localmente e roda a mesma limpeza do evento.
+      console.warn("[auth] sign-out remoto falhou; encerrando sessão local:", e);
+      await clearLocalSession();
+      onSignedOut();
+    }
   },
 
   refreshProfile: async () => {
@@ -127,6 +148,10 @@ async function onSignedIn(session: Session): Promise<void> {
 function onSignedOut(): void {
   libraryService.reset();
   useAuth.setState({ user: null, profile: null, mergePrompt: [] });
+  // Espelhos locais de dados da conta — sem isso o perfil continuaria
+  // exibindo avatar/capa/serviços do usuário que saiu.
+  useProfile.setState({ avatarUri: null, backdrop: null });
+  usePreferences.setState({ watchRegion: "BR", myProviderIds: [] });
   queryClient.removeQueries({ queryKey: ["library"] });
   queryClient.removeQueries({ queryKey: ["profile"] });
   queryClient.removeQueries({ queryKey: ["auth"] });

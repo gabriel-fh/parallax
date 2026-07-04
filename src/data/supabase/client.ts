@@ -16,6 +16,15 @@ const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 /** True quando o backend Supabase está configurado no .env. */
 export const hasSupabase = Boolean(supabaseUrl && supabaseAnonKey);
 
+/**
+ * Chave do AsyncStorage onde o supabase-js persiste a sessão — mesma
+ * derivação do auth-js (`sb-<ref>-auth-token`). Usada apenas pelo fallback
+ * de sign-out local (session.ts).
+ */
+export const authStorageKey = hasSupabase
+  ? `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`
+  : 'sb-auth-token';
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storage: AsyncStorage,

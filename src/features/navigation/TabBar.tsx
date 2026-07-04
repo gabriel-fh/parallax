@@ -1,11 +1,10 @@
-import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import type { BottomTabBarProps } from "expo-router/js-tabs";
+import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { palette } from '@/src/shared/theme';
-import { Text } from '@/src/shared/ui';
 import { useTabScroll } from '@/src/stores/tabScroll';
+import { CurvedBottomTabs } from './components/CurvedBottomTabs';
+import type { Tab } from './lib/types';
 
 export type TabVariant = 'home' | 'search' | 'collection' | 'profile';
 
@@ -16,70 +15,44 @@ const ICONS: Record<TabVariant, keyof typeof Feather.glyphMap> = {
   profile: 'user',
 };
 
-export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  return (
-    <View style={styles.wrapper} pointerEvents="box-none">
-      <BlurView intensity={40} tint="dark" style={{ width: '100%' }}>
-        <View style={styles.row}>
-          {state.routes.map((route, index) => {
-            const { options } = descriptors[route.key];
-            const focused = state.index === index;
-            const variant = ((options as any).tabBarItemVariant as TabVariant) ?? 'home';
-            return (
-              <Pressable
-                key={route.key}
-                style={styles.tab}
-                onPress={() => {
-                  Haptics.selectionAsync().catch(() => {});
-                  const event = navigation.emit({
-                    type: 'tabPress',
-                    target: route.key,
-                    canPreventDefault: true,
-                  });
-                  if (!focused && !event.defaultPrevented) {
-                    navigation.navigate(route.name as any);
-                  } else if (focused) {
-                    // Re-toque na aba ativa: rola o conteúdo de volta ao topo
-                    useTabScroll.getState().requestScrollToTop(variant);
-                  }
-                }}
-              >
-                <Feather
-                  name={ICONS[variant]}
-                  size={20}
-                  color={focused ? palette.text : palette.textMuted}
-                />
-                <Text
-                  style={{
-                    fontFamily: 'SpaceGrotesk_500Medium',
-                    fontSize: 11,
-                    color: focused ? palette.text : palette.textMuted,
-                    marginTop: 6,
-                  }}
-                >
-                  {options.title}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </BlurView>
-    </View>
-  );
+function variantOf(options: object): TabVariant {
+  return ((options as any).tabBarItemVariant as TabVariant) ?? 'home';
 }
 
-const styles = StyleSheet.create({
-  wrapper: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 18,
-    borderRadius: 999,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: 'rgba(19, 19, 22, 0.85)',
-  },
-  row: { flexDirection: 'row', paddingVertical: 12 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});
+export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const tabs: Tab[] = state.routes.map((route, index) => {
+    const { options } = descriptors[route.key];
+    const focused = state.index === index;
+    const badge = (options as any).tabBarBadge;
+    return {
+      id: route.key,
+      title: options.title ?? route.name,
+      icon: (
+        <Feather
+          name={ICONS[variantOf(options)]}
+          size={20}
+          color={focused ? palette.text : palette.textMuted}
+        />
+      ),
+      badge: typeof badge === 'number' ? badge : undefined,
+    };
+  });
+
+  const handlePress = (index: number) => {
+    Haptics.selectionAsync().catch(() => {});
+    const route = state.routes[index];
+    const event = navigation.emit({
+      type: 'tabPress',
+      target: route.key,
+      canPreventDefault: true,
+    });
+    if (state.index !== index && !event.defaultPrevented) {
+      navigation.navigate(route.name as any);
+    } else if (state.index === index) {
+      // Re-toque na aba ativa: rola o conteúdo de volta ao topo
+      useTabScroll.getState().requestScrollToTop(variantOf(descriptors[route.key].options));
+    }
+  };
+
+  return <CurvedBottomTabs tabs={tabs} currentIndex={state.index} onPress={handlePress} />;
+}
