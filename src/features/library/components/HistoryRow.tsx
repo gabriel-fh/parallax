@@ -1,10 +1,11 @@
-import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import ReanimatedSwipeable, {
   SwipeDirection,
+  type SwipeableMethods,
 } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 import { buildImageUrl } from '@/src/data/api/client';
@@ -15,40 +16,42 @@ import type { LibraryListItem } from '../lib/useLibraryViewModel';
 
 interface Props {
   item: LibraryListItem;
-  /** Chamado quando o swipe para a esquerda completa — exclui do histórico. */
+  /** Chamado ao tocar no botão de exclusão revelado pelo swipe. */
   onRemove: () => void;
 }
 
-const { width: SCREEN_W } = Dimensions.get('window');
 const POSTER_W = 52;
 const POSTER_H = Math.round(POSTER_W * 1.5);
-/** Deslocamento que confirma a exclusão (haptic) — soltar depois dele exclui. */
-const DELETE_THRESHOLD = SCREEN_W * 0.28;
+/** Largura do botão de exclusão — o quanto a linha se desloca ao arrastar. */
+const ACTION_W = 84;
 
 const fireHaptic = () => {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
 };
 
-/** Linha do histórico — swipe para a esquerda revela e confirma a exclusão. */
+/** Linha do histórico — arrastar para a esquerda revela o botão de excluir; só apaga ao tocá-lo. */
 export function HistoryRow({ item, onRemove }: Props) {
   const poster = buildImageUrl(item.snapshot.posterPath, 'w185');
 
   return (
     <ReanimatedSwipeable
-      friction={1}
-      overshootFriction={1}
-      rightThreshold={DELETE_THRESHOLD}
-      renderRightActions={() => (
-        <View style={styles.deleteBg}>
-          <Feather name="trash-2" size={18} color={palette.text} />
-        </View>
-      )}
+      overshootRight={false}
       onSwipeableWillOpen={(direction) => {
         if (direction === SwipeDirection.LEFT) fireHaptic();
       }}
-      onSwipeableOpen={(direction) => {
-        if (direction === SwipeDirection.LEFT) onRemove();
-      }}
+      renderRightActions={(_progress, _translation, swipeable: SwipeableMethods) => (
+        <Pressable
+          onPress={() => {
+            swipeable.close();
+            onRemove();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Excluir do histórico"
+          style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.85 }]}
+        >
+          <Feather name="trash-2" size={18} color={palette.text} />
+        </Pressable>
+      )}
     >
       <Pressable
         onPress={() =>
@@ -90,14 +93,11 @@ export function HistoryRow({ item, onRemove }: Props) {
 }
 
 const styles = StyleSheet.create({
-  deleteBg: {
-    /* Largura total: o painel de ação cobre a linha inteira, então "abrir"
-       o swipe empurra a linha para fora da tela antes de excluí-la. */
-    width: SCREEN_W,
+  deleteBtn: {
+    width: ACTION_W,
     backgroundColor: palette.danger,
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingRight: spacing.screen + spacing.row,
   },
   row: {
     flexDirection: 'row',

@@ -17,6 +17,7 @@ import {
   useSession,
 } from "@/src/data/supabase/session";
 import type { ProfileRow } from "@/src/data/supabase/types";
+import { toast } from "@/src/stores/toast";
 import type { Session } from "@supabase/supabase-js";
 import { create } from "zustand";
 import { useLegacyLibrary, type LibraryEntry } from "./library";
@@ -108,7 +109,15 @@ export const useAuth = create<AuthState>()((set, get) => ({
 let hydratingPrefs = false;
 
 async function onSignedIn(session: Session): Promise<void> {
-  const profile = await profileService.fetchMine(session.user.id).catch(() => null);
+  let profile = await profileService.fetchMine(session.user.id).catch(() => null);
+
+  // Logou de novo dentro da carência de 7 dias — cancela a exclusão pendente.
+  if (profile?.deleted_at) {
+    await profileService.cancelAccountDeletion().catch(() => {});
+    profile = await profileService.fetchMine(session.user.id).catch(() => profile);
+    toast("Sua conta foi reativada — a exclusão foi cancelada", "user-check");
+  }
+
   useAuth.setState({ profile, user: toAppUser(session, profile) });
 
   // Preferências remotas → stores locais (cache de leitura para a UI)

@@ -57,10 +57,19 @@ export function useLibraryViewModel(): LibraryViewModel {
   const historyEntries = useHistory((s) => s.entries);
   const clearHistory = useHistory((s) => s.clear);
   const removeFromHistory = useHistory((s) => s.remove);
-  const [segment, setSegment] = useState<LibrarySegment>('watchlist');
+  const [segment, setSegmentState] = useState<LibrarySegment>('watchlist');
   const [kindFilter, setKindFilter] = useState<LibraryKindFilter>('all');
   const [genreFilter, setGenreFilter] = useState<number | null>(null);
   const [minRating, setMinRating] = useState<number | null>(null);
+
+  // Trocar de lista reseta os filtros — evita levar "só filmes" ou um
+  // gênero/nota mínima de um segmento pro outro sem o usuário perceber.
+  const setSegment = useCallback((next: LibrarySegment) => {
+    setSegmentState(next);
+    setKindFilter('all');
+    setGenreFilter(null);
+    setMinRating(null);
+  }, []);
 
   const movieGenres = useMovieGenres();
   const tvGenres = useTvGenres();

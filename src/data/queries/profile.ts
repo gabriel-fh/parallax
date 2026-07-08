@@ -61,6 +61,16 @@ export function useUsernameAvailability(username: string) {
   });
 }
 
+/** Soft delete da conta — marca `deleted_at` e encerra a sessão. Sem optimistic update (destrutivo). */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: async () => {
+      await profileService.requestAccountDeletion();
+      await authService.signOut();
+    },
+  });
+}
+
 /** Identidades vinculadas (email, google, ...) — tela de Conexões. */
 export function useIdentities() {
   const session = useSession((s) => s.session);

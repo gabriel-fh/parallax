@@ -4,4 +4,6 @@ export { ConnectionsScreen } from './ConnectionsScreen';
 export { ServicesScreen } from './ServicesScreen';
 export { BackdropPickerScreen } from './BackdropPickerScreen';
 export { WrappedScreen } from './WrappedScreen';
+export { EditProfileScreen } from './EditProfileScreen';
+export { DeleteAccountScreen } from './DeleteAccountScreen';
 export { AuthGateModal } from './components/AuthGateModal';

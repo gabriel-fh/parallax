@@ -28,7 +28,7 @@ export function WrappedBanner({ backdropPath, watchedCount }: Props) {
       {imageUrl ? (
         <Image
           source={{ uri: imageUrl }}
-          style={StyleSheet.absoluteFill}
+          style={[StyleSheet.absoluteFill, { opacity: 0.55 }]}
           contentFit="cover"
           cachePolicy="memory-disk"
           transition={200}
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: palette.scrim,
   },
   content: {

@@ -31,10 +31,12 @@ export const routes = {
   auth: '/auth' as Href,
   connections: '/connections' as Href,
 
-  // Perfil — capa, serviços e retrospectiva
+  // Perfil — capa, serviços, retrospectiva e configurações da conta
   profileBackdrop: '/profile-backdrop' as Href,
   services: '/services' as Href,
   wrapped: '/wrapped' as Href,
+  editProfile: '/edit-profile' as Href,
+  deleteAccount: '/delete-account' as Href,
 
   // Detail
   movie: (id: number | string): Href => `/movie/${id}` as Href,

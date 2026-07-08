@@ -10,13 +10,12 @@ import { SettingsRow } from './SettingsRow';
 
 interface Props {
   signedIn: boolean;
-  onChangeAvatar: () => void;
   onSignOut: () => void;
 }
 
 /** Configurações do perfil — aberto pela engrenagem do header. */
 export const EditProfileSheet = forwardRef<AppBottomSheetRef, Props>(
-  function EditProfileSheet({ signedIn, onChangeAvatar, onSignOut }, ref) {
+  function EditProfileSheet({ signedIn, onSignOut }, ref) {
     const dismiss = () =>
       (ref as React.RefObject<AppBottomSheetRef | null>)?.current?.dismiss();
 
@@ -33,14 +32,16 @@ export const EditProfileSheet = forwardRef<AppBottomSheetRef, Props>(
         </Text>
 
         <View style={styles.card}>
-          <SettingsRow icon="camera" label="Trocar foto de perfil" onPress={run(onChangeAvatar)} />
-          <View style={styles.divider} />
-          <SettingsRow
-            icon="image"
-            label="Trocar capa"
-            onPress={run(() => router.push(routes.profileBackdrop))}
-          />
-          <View style={styles.divider} />
+          {signedIn ? (
+            <>
+              <SettingsRow
+                icon="user"
+                label="Editar perfil"
+                onPress={run(() => router.push(routes.editProfile))}
+              />
+              <View style={styles.divider} />
+            </>
+          ) : null}
           <SettingsRow
             icon="tv"
             label="Meus serviços"
@@ -64,6 +65,17 @@ export const EditProfileSheet = forwardRef<AppBottomSheetRef, Props>(
               onPress={run(() => router.push(routes.auth))}
             />
           )}
+          {signedIn ? (
+            <>
+              <View style={styles.divider} />
+              <SettingsRow
+                icon="trash-2"
+                label="Excluir conta"
+                onPress={run(() => router.push(routes.deleteAccount))}
+                destructive
+              />
+            </>
+          ) : null}
         </View>
       </AppBottomSheet>
     );

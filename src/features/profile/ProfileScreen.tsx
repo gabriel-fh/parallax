@@ -84,10 +84,18 @@ export function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: 140 }}
         showsVerticalScrollIndicator={false}
       >
-        <ProfileHero scrollY={scrollY} backdropUrl={backdropUrl} />
+        <ProfileHero
+          scrollY={scrollY}
+          backdropUrl={backdropUrl}
+          onEditPress={vm.isSignedIn ? () => router.push(routes.profileBackdrop) : undefined}
+        />
 
-        {/* Identidade sobreposta ao hero */}
-        <Animated.View entering={FadeInDown.delay(80).duration(420)} style={styles.identity}>
+        {/* Identidade sobreposta ao hero — box-none pra não bloquear o botão de editar capa embaixo */}
+        <Animated.View
+          entering={FadeInDown.delay(80).duration(420)}
+          style={styles.identity}
+          pointerEvents="box-none"
+        >
           <ProfileAvatar
             uri={vm.isSignedIn ? vm.avatarUri : null}
             name={vm.displayName}
@@ -169,7 +177,7 @@ export function ProfileScreen() {
         )}
       </Animated.ScrollView>
 
-      <EditProfileSheet ref={editSheet} signedIn={!!vm.user} onChangeAvatar={vm.changeAvatar} onSignOut={vm.signOut} />
+      <EditProfileSheet ref={editSheet} signedIn={!!vm.user} onSignOut={vm.signOut} />
       <LibraryMergeSheet
         ref={mergeSheet}
         entries={mergeEntries}

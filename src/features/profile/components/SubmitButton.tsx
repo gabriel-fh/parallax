@@ -11,6 +11,8 @@ interface SubmitButtonProps {
   pending?: boolean;
   /** Estilo secundário (borda) — ex.: botão do Google. */
   outline?: boolean;
+  /** Ação destrutiva (ex.: excluir conta) — fundo vermelho. */
+  destructive?: boolean;
   /** Ícone à esquerda do texto (ex.: G do Google). */
   icon?: ReactNode;
 }
@@ -22,8 +24,10 @@ export function SubmitButton({
   disabled,
   pending,
   outline,
+  destructive,
   icon,
 }: SubmitButtonProps) {
+  const textColor = outline ? palette.text : palette.bg;
   return (
     <Pressable
       onPress={onPress}
@@ -32,16 +36,17 @@ export function SubmitButton({
       style={({ pressed }) => [
         styles.base,
         outline ? styles.outline : styles.solid,
+        destructive && !outline && { backgroundColor: palette.danger },
         disabled && { opacity: 0.4 },
         pressed && { opacity: 0.75 },
       ]}
     >
       {pending ? (
-        <ActivityIndicator color={outline ? palette.text : palette.bg} />
+        <ActivityIndicator color={textColor} />
       ) : (
         <>
           {icon}
-          <Text variant="caption" style={{ color: outline ? palette.text : palette.bg }}>
+          <Text variant="caption" style={{ color: textColor }}>
             {label}
           </Text>
         </>

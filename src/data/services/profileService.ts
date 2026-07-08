@@ -50,6 +50,18 @@ export const profileService = {
     return data as string;
   },
 
+  /** Soft delete — marca `deleted_at`; hard delete roda depois de 7 dias (pg_cron). */
+  requestAccountDeletion: async (): Promise<void> => {
+    const { error } = await supabase.rpc('request_account_deletion');
+    if (error) throw error;
+  },
+
+  /** Cancela uma exclusão pendente — chamado automaticamente ao logar de novo. */
+  cancelAccountDeletion: async (): Promise<void> => {
+    const { error } = await supabase.rpc('cancel_account_deletion');
+    if (error) throw error;
+  },
+
   /**
    * Envia a foto de perfil (base64 vindo do image picker) ao bucket `avatars`
    * e devolve a URL pública. Caminho fixo por usuário — substitui a anterior.

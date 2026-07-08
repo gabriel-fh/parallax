@@ -27,11 +27,19 @@ Backend do app: autenticação, listas da biblioteca e cache parcial do TMDB.
 
 4. **Auth → Providers**:
    - *Email*: para o fluxo do app funcionar sem fricção, desative
-     "Confirm email" (ou trate o e-mail de confirmação).
+     "Confirm email" (ou trate o e-mail de confirmação) e **"Secure email
+     change"** (Auth → Settings) — sem isso, trocar o e-mail na tela de
+     Editar perfil fica pendente de um link de confirmação.
    - *Google*: configure client ID/secret (OAuth via browser do sistema).
 
 5. **Auth → Settings**: habilite **Manual linking** (a tela de Conexões usa
    `linkIdentity` para vincular o Google a contas e-mail/senha).
+
+6. **Database → Extensions**: habilite **pg_cron** — usado para apagar de
+   vez as contas com exclusão pendente há mais de 7 dias (ver
+   `hard_delete_expired_accounts` na migração `20260708000000`). Se
+   `npx supabase db push` falhar no `create extension pg_cron`, habilite
+   pela extensão no dashboard primeiro e rode o push de novo.
 
 ## Arquitetura de dados — cache parcial do TMDB
 

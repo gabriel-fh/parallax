@@ -140,4 +140,10 @@ export const authService = {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
   },
+
+  /** Troca o e-mail de login (requer "Secure email change" desativado — ver supabase/README.md). */
+  updateEmail: async (email: string): Promise<void> => {
+    const { error } = await supabase.auth.updateUser({ email });
+    if (error) throw error;
+  },
 };

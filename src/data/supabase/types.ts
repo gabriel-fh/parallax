@@ -15,6 +15,8 @@ export interface ProfileRow {
   backdrop_title: string | null;
   watch_region: string;
   provider_ids: number[];
+  /** Setado ao pedir exclusão da conta — apagada de vez após 7 dias (pg_cron). */
+  deleted_at: string | null;
   created_at: string;
   updated_at: string;
 }

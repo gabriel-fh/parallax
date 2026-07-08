@@ -10,6 +10,8 @@ interface FormTextInputProps<T extends FieldValues> extends Omit<
 > {
   control: Control<T>;
   name: Path<T>;
+  /** Rótulo exibido acima do campo (opcional — sem ele, só o placeholder). */
+  label?: string;
 }
 
 /**
@@ -19,6 +21,7 @@ interface FormTextInputProps<T extends FieldValues> extends Omit<
 export function FormTextInput<T extends FieldValues>({
   control,
   name,
+  label,
   ...inputProps
 }: FormTextInputProps<T>) {
   return (
@@ -27,6 +30,11 @@ export function FormTextInput<T extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <View style={styles.wrap}>
+          {label ? (
+            <Text variant="caption" style={styles.label}>
+              {label}
+            </Text>
+          ) : null}
           <TextInput
             style={[styles.input, fieldState.error && styles.inputError]}
             placeholderTextColor={palette.textMuted}
@@ -49,6 +57,10 @@ export function FormTextInput<T extends FieldValues>({
 const styles = StyleSheet.create({
   wrap: {
     marginTop: spacing.gap,
+  },
+  label: {
+    marginBottom: spacing.gap / 2,
+    color: palette.textSecondary,
   },
   input: {
     height: 52,

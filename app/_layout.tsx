@@ -95,6 +95,14 @@ export default function RootLayout() {
               />
               <Stack.Screen name="services" />
               <Stack.Screen name="wrapped" options={{ animation: "slide_from_bottom", presentation: "card" }} />
+              <Stack.Screen
+                name="edit-profile"
+                options={{ animation: "slide_from_bottom", presentation: "card" }}
+              />
+              <Stack.Screen
+                name="delete-account"
+                options={{ animation: "slide_from_bottom", presentation: "card" }}
+              />
             </Stack>
             <ToastHost />
             <AuthGateModal />

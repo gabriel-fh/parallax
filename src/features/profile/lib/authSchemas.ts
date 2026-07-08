@@ -50,7 +50,15 @@ export const addPasswordSchema = z
     message: 'As senhas não coincidem',
   });
 
+/** Formulário "Editar perfil" (Configurações). */
+export const editProfileSchema = z.object({
+  display_name: z.string().trim().min(1, 'Informe seu nome'),
+  username: usernameSchema.shape.username,
+  email: z.email('E-mail inválido'),
+});
+
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type UsernameValues = z.infer<typeof usernameSchema>;
 export type AddPasswordValues = z.infer<typeof addPasswordSchema>;
+export type EditProfileValues = z.infer<typeof editProfileSchema>;
