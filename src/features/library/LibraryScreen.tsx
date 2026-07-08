@@ -22,7 +22,7 @@ export function LibraryScreen() {
   const [rouletteOpen, setRouletteOpen] = useState(false);
   const filtersSheet = useRef<AppBottomSheetRef>(null);
 
-  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const scrollRef = useRef<Animated.ScrollView>(null);
   useTabScrollToTop('collection', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   const scrollY = useSharedValue(0);

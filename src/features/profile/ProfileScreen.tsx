@@ -36,7 +36,7 @@ export function ProfileScreen() {
   const dismissMergePrompt = useAuth((s) => s.dismissMergePrompt);
   const confirmMergePrompt = useAuth((s) => s.confirmMergePrompt);
 
-  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const scrollRef = useRef<Animated.ScrollView>(null);
   useTabScrollToTop("profile", () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   const scrollY = useSharedValue(0);

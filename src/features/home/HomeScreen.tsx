@@ -35,7 +35,7 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const STICKY_H = STICKY_CONTENT_H + insets.top;
 
-  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const scrollRef = useRef<Animated.ScrollView>(null);
   useTabScrollToTop('home', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   const scrollY = useSharedValue(0);

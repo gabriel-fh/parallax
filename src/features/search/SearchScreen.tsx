@@ -38,7 +38,7 @@ export function SearchScreen() {
 
   /* Rola a descoberta ao topo no re-toque da aba; a lista de resultados
      cuida do próprio scroll dentro de SearchResults. */
-  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const scrollRef = useRef<Animated.ScrollView>(null);
   useTabScrollToTop('search', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   /* O TextInput vive fora de qualquer ramo condicional: trocar entre

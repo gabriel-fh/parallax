@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   segment: {
-    borderRadius: radii.pill,
+    // borderRadius: radii.pill,
   },
   legend: {
     marginTop: spacing.row,
