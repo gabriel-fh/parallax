@@ -37,7 +37,7 @@ export function TopRatedList({ entries }: Props) {
               pressed && { opacity: 0.7 },
             ]}
           >
-            <Text style={styles.rank}>{i + 1}</Text>
+            <Text style={styles.rank}>0{i + 1}</Text>
             <View style={styles.posterFrame}>
               {entry.snapshot.posterPath ? (
                 <Image
@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
     borderTopColor: palette.border,
   },
   rank: {
-    width: 16,
     fontFamily: fonts.monoMedium,
     fontSize: 14,
     color: palette.textMuted,

@@ -26,7 +26,7 @@ import { WatchlistRail } from "./components/WatchlistRail";
 import { WrappedBanner } from "./components/WrappedBanner";
 import { useProfileViewModel } from "./lib/useProfileViewModel";
 
-const AVATAR_OVERLAP = 44;
+const AVATAR_OVERLAP = 89;
 
 export function ProfileScreen() {
   const vm = useProfileViewModel();
@@ -84,13 +84,8 @@ export function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: 140 }}
         showsVerticalScrollIndicator={false}
       >
-        <ProfileHero
-          scrollY={scrollY}
-          backdropUrl={backdropUrl}
-          onEditPress={vm.isSignedIn ? () => router.push(routes.profileBackdrop) : undefined}
-        />
+        <ProfileHero scrollY={scrollY} backdropUrl={backdropUrl} />
 
-        {/* Identidade sobreposta ao hero — box-none pra não bloquear o botão de editar capa embaixo */}
         <Animated.View
           entering={FadeInDown.delay(80).duration(420)}
           style={styles.identity}
@@ -109,7 +104,8 @@ export function ProfileScreen() {
             {vm.isSignedIn ? (
               vm.email ? (
                 <Text variant="small" numberOfLines={1} style={{ marginTop: 4 }}>
-                  {vm.email}
+                  {/* {vm.email} */}
+                  gabriel.hermenegildo.dev@gmail.com
                 </Text>
               ) : null
             ) : (

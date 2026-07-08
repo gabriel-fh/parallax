@@ -40,6 +40,12 @@ export const EditProfileSheet = forwardRef<AppBottomSheetRef, Props>(
                 onPress={run(() => router.push(routes.editProfile))}
               />
               <View style={styles.divider} />
+              <SettingsRow
+                icon="image"
+                label="Trocar capa"
+                onPress={run(() => router.push(routes.profileBackdrop))}
+              />
+              <View style={styles.divider} />
             </>
           ) : null}
           <SettingsRow

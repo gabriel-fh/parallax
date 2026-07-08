@@ -9,8 +9,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { palette, spacing } from '@/src/shared/theme';
-import { IconButton } from '@/src/shared/ui';
+import { palette } from '@/src/shared/theme';
 
 const { width: WIDTH } = Dimensions.get('window');
 
@@ -31,12 +30,10 @@ const LOCATIONS: [number, number, number, number] = [0, 0.35, 0.88, 1];
 interface Props {
   scrollY: SharedValue<number>;
   backdropUrl: string | null;
-  /** Presente apenas com sessão — abre o seletor de capa (BackdropPickerScreen). */
-  onEditPress?: () => void;
 }
 
 /** Capa do perfil — backdrop escolhido pelo usuário com parallax no scroll. */
-export function ProfileHero({ scrollY, backdropUrl, onEditPress }: Props) {
+export function ProfileHero({ scrollY, backdropUrl }: Props) {
   const parallaxStyle = useAnimatedStyle(() => ({
     transform: [
       {
@@ -83,16 +80,6 @@ export function ProfileHero({ scrollY, backdropUrl, onEditPress }: Props) {
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-
-      {onEditPress ? (
-        <IconButton
-          icon="edit-2"
-          variant="translucent"
-          onPress={onEditPress}
-          style={styles.editBtn}
-          accessibilityLabel="Trocar capa"
-        />
-      ) : null}
     </View>
   );
 }
@@ -109,10 +96,5 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  editBtn: {
-    position: 'absolute',
-    right: spacing.screen,
-    bottom: spacing.row,
   },
 });
